@@ -1,0 +1,120 @@
+# Playlog 游迹册
+
+A personal timeline for games and entertainment spending. Playlog keeps games, consoles, hardware, subscriptions, music and events in one visual archive, with prices, play status, covers, galleries and descriptions attached to every entry.
+
+[简体中文](README.md) | English
+
+![Playlog timeline](https://img.shields.io/badge/Playlog-timeline-d7fa80?style=flat-square&labelColor=0f1515)
+![React](https://img.shields.io/badge/React-19-61dafb?style=flat-square&labelColor=0f1515)
+![Express](https://img.shields.io/badge/Express-API-ffffff?style=flat-square&labelColor=0f1515)
+![SQLite](https://img.shields.io/badge/SQLite-persistent-003b57?style=flat-square&labelColor=0f1515)
+
+## Overview
+
+Playlog is a maintainable personal library for purchases and playthroughs. The frontend uses React and Vite. The backend uses Node.js, Express and SQLite. User actions are persisted through an API rather than a static in-memory list, so create, read, update, delete and play-status changes survive page refreshes.
+
+The default deployment is a local single-user setup without accounts. Images are stored under `server/uploads` and records are stored in `server/data/playlog.db`. Both runtime directories are ignored by Git.
+
+## Capabilities
+
+| Area | What it provides |
+| --- | --- |
+| Timeline | Reverse chronological groups with monthly subtotals and a grand total |
+| Pricing | Live totals from item prices, with notes for free claims, family libraries, XGP and resale recovery |
+| Categories | Games, hardware, subscriptions, music, events and other records |
+| Play status | Played and unplayed filters, with a toggle in the detail drawer |
+| Details | Cover, description, multiple gallery images, source and price |
+| CRUD | Create, read, update and delete through a REST API |
+| Filters | Search by title, source or description, plus category and play-status filters |
+| Localization | Simplified Chinese and English with localized dates and number formatting |
+| Persistence | SQLite for records and local file storage for uploaded images |
+
+## Quick start
+
+### Requirements
+
+- Node.js 20 or newer
+- npm 10 or newer
+
+### Install and run
+
+```bash
+git clone https://github.com/<your-account>/playlog.git
+cd playlog
+npm install
+npm run dev
+```
+
+Open `http://localhost:5173`. Development mode starts the Vite frontend and the Playlog API on `http://localhost:3001`.
+
+### Production build
+
+```bash
+npm run build
+npm start
+```
+
+After the build, Express serves the frontend from `dist` and continues to expose the API and uploaded images.
+
+## API
+
+| Method | Path | Purpose |
+| --- | --- | --- |
+| `GET` | `/api/health` | Service health check |
+| `GET` | `/api/items` | List records with `search`, `category` and `played` query parameters |
+| `GET` | `/api/items/:id` | Read one record |
+| `POST` | `/api/items` | Create a record with optional `cover` and multiple `gallery` files |
+| `PUT` | `/api/items/:id` | Update a record, append gallery files or replace the cover |
+| `DELETE` | `/api/items/:id` | Delete a record and its uploaded files |
+| `GET` | `/api/summary` | Return total spending, record count, game count and backlog count |
+
+Create and update requests use `multipart/form-data`. Regular fields are `date`, `title`, `category`, `price`, `played`, `source` and `description`.
+
+## Data model
+
+The repository is seeded with the supplied game list plus separate entries for Xbox Game Pass, Nintendo Switch OLED and Nintendo Switch 2. Free claims, family-library access and XGP titles are stored with a price of `0` and a source label. Monthly totals are never read from a manually typed summary. They are recalculated from the item rows.
+
+When a source list contains a mismatch between a handwritten total and its item prices, the application intentionally follows the item prices. The bundled seed currently contains 137 records on first initialization.
+
+## Project structure
+
+```text
+playlog/
+├─ server/
+│  ├─ index.js          # Express API, SQLite setup and uploads
+│  ├─ data/             # Runtime SQLite database
+│  └─ uploads/          # Runtime image files
+├─ src/
+│  ├─ data/seed.ts      # Initial library seed
+│  ├─ api.ts            # Frontend API client
+│  ├─ App.tsx           # Timeline, filters, details and editor
+│  └─ App.css           # Visual system and responsive layout
+├─ README.md
+├─ README.en.md
+└─ vite.config.ts
+```
+
+## Development commands
+
+```bash
+npm run dev       # Start frontend and API together
+npm run server    # Start the API only
+npm run build     # Type-check and build the frontend
+npm run lint      # Run oxlint
+npm start         # Start the built application
+```
+
+## Design direction
+
+Playlog uses a dark archive-inspired interface with a lime accent for totals and actions. The timeline is optimized for scanning. A detail drawer is used for deeper context, while the editor handles maintenance without leaving the page. On smaller screens the sidebar collapses and cards become single-column touch-friendly rows.
+
+## Roadmap
+
+- JSON import and export
+- Accounts and cross-device synchronization
+- More detailed price types, including list price, sale price, recovery amount and subscription period
+- Annual summaries and category trend charts
+
+## License
+
+No additional open-source license is attached at this stage. Add a license and content-source notes before deploying, sharing or redistributing the project.
