@@ -245,3 +245,25 @@ h2 { font-size: 28px; letter-spacing: -.05em; }
   .month-group.left .record-price { right: calc(100% + 4px); }
   .month-group.right .record-price { left: calc(100% + 4px); }
 }
+
+/* The cover and price are the visual anchors of each desktop record. */
+@media (min-width: 761px) {
+  .timeline-card { min-height: 116px; padding: 14px 18px 14px 14px; gap: 18px; border-radius: 16px; }
+  .timeline-card .cover { width: 78px; height: 90px; border-radius: 11px; }
+  .timeline-card .record-copy { gap: 9px; }
+  .timeline-card .record-copy strong { font-size: 18px; }
+  .timeline-card .record-copy span { font-size: 13px; }
+  .timeline-card .record-price { width: 112px; color: var(--ink); font-size: 18px; font-weight: 600; }
+  .timeline-card .row-arrow { margin-left: 6px; font-size: 19px; }
+  .month-heading span { font-size: 18px; }
+  .month-heading b { font-size: 14px; }
+}
+
+@media (max-width: 760px) {
+  .timeline-card { min-height: 78px; gap: 11px; }
+  .timeline-card .cover { width: clamp(42px, 12vw, 56px); height: clamp(52px, 16vw, 68px); border-radius: 9px; }
+  .timeline-card .record-copy { gap: 5px; }
+  .timeline-card .record-copy strong { font-size: clamp(11px, 3vw, 14px); }
+  .timeline-card .record-copy span { font-size: clamp(10px, 2.5vw, 12px); }
+  .timeline-card .record-price { font-size: clamp(11px, 3vw, 14px); font-weight: 600; }
+}
