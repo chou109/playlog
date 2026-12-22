@@ -106,7 +106,7 @@ npm start         # Start the built application
 
 ## Design direction
 
-Playlog uses a dark archive-inspired interface with a lime accent for totals and actions. The timeline is optimized for scanning. A detail drawer is used for deeper context, while the editor handles maintenance without leaving the page. On smaller screens the sidebar collapses and cards become single-column touch-friendly rows.
+Playlog uses a high-contrast black, red, and warm-paper system inspired by the visual language of Persona 5, with angled compositions, label blocks, and red price tags guiding the reading rhythm. It uses CSS graphics and project data only, without official artwork. The timeline is optimized for scanning, clicking a cover or title opens the detail drawer, and the editor handles maintenance without leaving the page. On smaller screens the central axis and alternating month sides remain intact while covers take priority and prices stay fully visible.
 
 ## Roadmap
 
