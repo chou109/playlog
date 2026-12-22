@@ -321,6 +321,7 @@ h2 { color: var(--text); font-size: clamp(28px, 4vw, 44px); line-height: 1; lett
   min-width: max-content;
   max-width: none;
   overflow: visible;
+  color: #fffdf8;
   white-space: nowrap;
   text-overflow: clip;
 }
