@@ -1,6 +1,6 @@
 # 游迹册 Playlog
 
-个人游戏与娱乐消费档案。它用日期时间轴整理游戏、主机、外设、订阅、音乐和活动，把每条记录的价格、状态、封面、相册与简介放在同一处管理。
+个人游戏消费档案。它用日期时间轴整理游戏、游戏机、外设和订阅，把每条记录的价格、状态、封面、相册与简介放在同一处管理。
 
 简体中文 | [English](README.en.md)
 
@@ -21,7 +21,8 @@
 | --- | --- |
 | 时间轴 | 按年月倒序排列记录，展示月份小计和全部累计金额 |
 | 价格 | 价格由数据库中的明细实时汇总，支持免费、家庭库、XGP、喜加一和卡带回血等备注 |
-| 分类 | 游戏、外设 / 主机、订阅、音乐、活动和其他 |
+| 分类 | 游戏、游戏机、外设和订阅，支持在记录表单中添加自定义类型 |
+| 封面 | 竖版 / 横版显示切换，游戏可从 Steam 搜索，其他类型可从 Openverse 搜索，也支持 URL 导入和本地上传 |
 | 状态 | 已玩过、没玩过，可在详情页直接切换 |
 | 详情 | 封面、简介、多张相册图片、来源和价格 |
 | CRUD | 新增、查询、编辑、删除，包含 REST API |
@@ -39,7 +40,7 @@
 ### 安装和启动
 
 ```bash
-git clone https://github.com/<your-account>/playlog.git
+git clone https://github.com/chou109/playlog.git
 cd playlog
 npm install
 npm run dev
@@ -67,8 +68,14 @@ npm start
 | `PUT` | `/api/items/:id` | 更新记录，可追加相册图片或替换封面 |
 | `DELETE` | `/api/items/:id` | 删除记录并清理已上传图片 |
 | `GET` | `/api/summary` | 返回累计金额、记录数、游戏数和未玩数量 |
+| `GET` | `/api/categories` | 返回四个内置类型和用户自定义类型 |
+| `POST` | `/api/categories` | 创建自定义类型 |
+| `GET` | `/api/cover-search` | 按名称搜索封面，游戏使用 Steam，其他类型使用 Openverse |
+| `POST` | `/api/cover-import` | 下载远程图片并保存到 `server/uploads` |
 
 创建和更新接口使用 `multipart/form-data`。普通字段包括 `date`、`title`、`category`、`price`、`played`、`source` 和 `description`。
+
+游戏封面搜索默认使用 Steam Store API。配置 `STEAMGRIDDB_API_KEY` 后会优先使用 SteamGridDB。封面搜索结果需要通过导入操作保存到本地，避免依赖远程热链。
 
 ## 数据口径
 

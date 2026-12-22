@@ -1,4 +1,4 @@
-export type Category = 'game' | 'hardware' | 'subscription' | 'music' | 'event' | 'other'
+export type Category = string
 
 export type TimelineItem = {
   id: string
@@ -85,9 +85,9 @@ export const seedItems: TimelineItem[] = [
     id: 'subscription-xgp', date: '2026-12-01', title: 'Xbox Game Pass', category: 'subscription', price: 13, played: false, source: '订阅',
   },
   {
-    id: 'hardware-switch-oled', date: '2026-12-02', title: 'Nintendo Switch OLED', category: 'hardware', price: 1208, played: false, source: '主机',
+    id: 'hardware-switch-oled', date: '2026-12-02', title: 'Nintendo Switch OLED', category: 'console', price: 1208, played: false, source: '主机',
   },
   {
-    id: 'hardware-switch-2', date: '2026-12-03', title: 'Nintendo Switch 2', category: 'hardware', price: 3009, played: false, source: '主机',
+    id: 'hardware-switch-2', date: '2026-12-03', title: 'Nintendo Switch 2', category: 'console', price: 3009, played: false, source: '主机',
   },
 ]

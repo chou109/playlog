@@ -1,6 +1,6 @@
 # Playlog 游迹册
 
-A personal timeline for games and entertainment spending. Playlog keeps games, consoles, hardware, subscriptions, music and events in one visual archive, with prices, play status, covers, galleries and descriptions attached to every entry.
+A personal timeline for game spending. Playlog keeps games, consoles, peripherals and subscriptions in one visual archive, with prices, play status, covers, galleries and descriptions attached to every entry.
 
 [简体中文](README.md) | English
 
@@ -21,7 +21,8 @@ The default deployment is a local single-user setup without accounts. Images are
 | --- | --- |
 | Timeline | Reverse chronological groups with monthly subtotals and a grand total |
 | Pricing | Live totals from item prices, with notes for free claims, family libraries, XGP and resale recovery |
-| Categories | Games, hardware, subscriptions, music, events and other records |
+| Categories | Games, consoles, peripherals and subscriptions, with custom types available in the editor |
+| Covers | Portrait or landscape display, Steam search for games, Openverse search for other types, plus URL import and local upload |
 | Play status | Played and unplayed filters, with a toggle in the detail drawer |
 | Details | Cover, description, multiple gallery images, source and price |
 | CRUD | Create, read, update and delete through a REST API |
@@ -39,7 +40,7 @@ The default deployment is a local single-user setup without accounts. Images are
 ### Install and run
 
 ```bash
-git clone https://github.com/<your-account>/playlog.git
+git clone https://github.com/chou109/playlog.git
 cd playlog
 npm install
 npm run dev
@@ -67,8 +68,14 @@ After the build, Express serves the frontend from `dist` and continues to expose
 | `PUT` | `/api/items/:id` | Update a record, append gallery files or replace the cover |
 | `DELETE` | `/api/items/:id` | Delete a record and its uploaded files |
 | `GET` | `/api/summary` | Return total spending, record count, game count and backlog count |
+| `GET` | `/api/categories` | List the four built-in types and custom types |
+| `POST` | `/api/categories` | Create a custom type |
+| `GET` | `/api/cover-search` | Search covers by name through Steam or Openverse |
+| `POST` | `/api/cover-import` | Download a remote image into `server/uploads` |
 
 Create and update requests use `multipart/form-data`. Regular fields are `date`, `title`, `category`, `price`, `played`, `source` and `description`.
+
+Game cover search uses the Steam Store API by default. If `STEAMGRIDDB_API_KEY` is configured, SteamGridDB is preferred. Search results can be imported into local storage so records do not depend on remote hotlinks.
 
 ## Data model
 
