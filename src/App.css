@@ -290,3 +290,17 @@ h2 { font-size: 28px; letter-spacing: -.05em; }
   .month-group.left .record-price { right: calc(100% + 5px); }
   .month-group.right .record-price { left: calc(100% + 5px); }
 }
+
+/* Timeline covers sit directly on the page without a surrounding record frame. */
+.timeline-card.record-row,
+.app-shell.theme-light .timeline-card.record-row {
+  background: transparent;
+  border-color: transparent;
+  border-radius: 0;
+  box-shadow: none;
+}
+.timeline-card.record-row:hover {
+  background: transparent;
+  border-color: transparent;
+  transform: none;
+}
