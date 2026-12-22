@@ -17,7 +17,6 @@ const copy = {
   en: { eyebrow: 'PERSONAL LIBRARY / 个人档案', title: 'Playlog', subtitle: 'Turn every purchase and playthrough into a timeline worth revisiting.', timeline: 'Timeline', records: 'records', total: 'Total spent', games: 'Game records', unplayed: 'Backlog', add: 'Add record', search: 'Search title, note or source', allCategories: 'All categories', allStatus: 'All status', played: 'Played', unplayedStatus: 'Unplayed', monthTotal: 'Month total', empty: 'No matching records', emptyHint: 'Try another keyword or add a new entry to your library.', detail: 'Record details', edit: 'Edit', delete: 'Delete', close: 'Close', save: 'Save record', cancel: 'Cancel', lightTheme: 'Light theme', darkTheme: 'Dark theme', createTitle: 'Add a record', editTitle: 'Edit record', name: 'Title', date: 'Date', category: 'Category', price: 'Price', source: 'Source / tag', intro: 'Description', cover: 'Cover', gallery: 'Gallery images', uploadCover: 'Upload cover', uploadGallery: 'Add images', noIntro: 'No description yet. Add one when you edit this record.', noGallery: 'No gallery images yet', playedLabel: 'I have played it', local: 'API connected', localHint: 'Records are stored in SQLite', dataNote: 'Totals are calculated from item prices', loading: 'Loading library…', error: 'The API is unavailable. Start the server first.', categoryNames: { game: 'Games', hardware: 'Hardware', subscription: 'Subscriptions', music: 'Music', event: 'Events', other: 'Other' } },
 } as const
 
-const categoryIcons: Record<Category, string> = { game: '✦', hardware: '⌁', subscription: '◌', music: '♫', event: '◎', other: '◇' }
 const formatPrice = (value: number, language: Language) => `¥${new Intl.NumberFormat(language === 'zh' ? 'zh-CN' : 'en-US', { minimumFractionDigits: 0, maximumFractionDigits: 2 }).format(value)}`
 const formatMonth = (date: string, language: Language) => new Intl.DateTimeFormat(language === 'zh' ? 'zh-CN' : 'en-US', { year: 'numeric', month: 'long' }).format(new Date(`${date.slice(0, 7)}-01T00:00:00`))
 const getInitials = (title: string) => title.replace(/[^\p{Script=Han}A-Za-z0-9]/gu, '').slice(0, 2).toUpperCase() || 'PL'
@@ -25,7 +24,7 @@ const getInitials = (title: string) => title.replace(/[^\p{Script=Han}A-Za-z0-9]
 const getTimelineSide = (_monthKey: string, index: number) => index % 2 === 0 ? 'left' : 'right'
 
 function Cover({ item, size = 'normal' }: { item: TimelineItem; size?: 'normal' | 'large' }) {
-  return <div className={`cover cover-${item.category} cover-${size} ${item.played ? 'cover-played' : 'cover-unplayed'}`}>{item.cover ? <img src={item.cover} alt="" /> : <span>{getInitials(item.title)}</span>}<i>{categoryIcons[item.category]}</i></div>
+  return <div className={`cover cover-${item.category} cover-${size} ${item.played ? 'cover-played' : 'cover-unplayed'}`}>{item.cover ? <img src={item.cover} alt="" /> : <span>{getInitials(item.title)}</span>}</div>
 }
 
 const draftFrom = (item?: TimelineItem): Draft => item ? { ...item, source: item.source || '', description: item.description || '', cover: item.cover || '', gallery: item.gallery || [], galleryFiles: [] } : { date: new Date().toISOString().slice(0, 10), title: '', category: 'game', price: 0, played: false, source: '', description: '', cover: '', gallery: [], galleryFiles: [] }
@@ -96,7 +95,7 @@ function App() {
           const monthTotal = monthItems.reduce((sum, item) => sum + Number(item.price || 0), 0)
           return <div className={`month-group ${getTimelineSide(monthKey, monthIndex)}`} key={monthKey}>
             <div className="month-marker"><i /></div>
-            <div className="month-content"><div className="month-heading"><span>{formatMonth(`${monthKey}-01`, language)}</span><b>{formatPrice(monthTotal, language)}</b></div><div className="month-items">{monthItems.map((item) => <button className="record-row timeline-card" key={item.id} onClick={() => setSelected(item)}><Cover item={item} /><span className="record-copy"><strong>{item.title}</strong><span>{t.categoryNames[item.category]}{item.source ? ` · ${item.source}` : ''}</span></span><strong className="record-price">{formatPrice(item.price, language)}</strong></button>)}</div></div>
+            <div className="month-content"><div className="month-heading"><span>{formatMonth(`${monthKey}-01`, language)}</span><b>{formatPrice(monthTotal, language)}</b></div><div className="month-items">{monthItems.map((item) => <button className="record-row timeline-card" key={item.id} onClick={() => setSelected(item)} aria-label={`${item.title}, ${formatPrice(item.price, language)}`}><Cover item={item} /><span className="record-copy"><strong>{item.title}</strong></span><strong className="record-price">{formatPrice(item.price, language)}</strong></button>)}</div></div>
           </div>
         })}{!loading && items.length === 0 && <div className="empty-state"><span>⌁</span><strong>{t.empty}</strong><p>{t.emptyHint}</p></div>}</section>
         <footer className="app-footer"><span>PLAYLOG · {currentYear}</span><span>{t.dataNote}</span></footer>
