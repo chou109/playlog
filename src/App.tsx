@@ -22,6 +22,11 @@ const formatPrice = (value: number, language: Language) => `¥${new Intl.NumberF
 const formatMonth = (date: string, language: Language) => new Intl.DateTimeFormat(language === 'zh' ? 'zh-CN' : 'en-US', { year: 'numeric', month: 'long' }).format(new Date(`${date.slice(0, 7)}-01T00:00:00`))
 const getInitials = (title: string) => title.replace(/[^\p{Script=Han}A-Za-z0-9]/gu, '').slice(0, 2).toUpperCase() || 'PL'
 
+const getTimelineSide = (monthKey: string, index: number) => {
+  const seed = Array.from(monthKey).reduce((total, character) => total + character.codePointAt(0)!, 0)
+  return (seed + index) % 2 === 0 ? 'left' : 'right'
+}
+
 function Cover({ item, size = 'normal' }: { item: TimelineItem; size?: 'normal' | 'large' }) {
   return <div className={`cover cover-${item.category} cover-${size}`}>{item.cover ? <img src={item.cover} alt="" /> : <span>{getInitials(item.title)}</span>}<i>{categoryIcons[item.category]}</i></div>
 }
@@ -30,7 +35,7 @@ const draftFrom = (item?: TimelineItem): Draft => item ? { ...item, source: item
 
 function App() {
   const [language, setLanguage] = useState<Language>(() => (localStorage.getItem('playlog-language') as Language) || 'zh')
-  const [theme, setTheme] = useState<Theme>(() => (localStorage.getItem('playlog-theme') as Theme) || 'dark')
+  const [theme, setTheme] = useState<Theme>(() => (localStorage.getItem('playlog-theme') as Theme) || 'light')
   const [items, setItems] = useState<TimelineItem[]>([])
   const [summary, setSummary] = useState<Summary>({ total: 0, records: 0, games: 0, unplayed: 0 })
   const [search, setSearch] = useState('')
@@ -83,14 +88,20 @@ function App() {
   const uploadGallery = (event: ChangeEvent<HTMLInputElement>) => { const files = Array.from(event.target.files || []); if (files.length) updateDraft('galleryFiles', [...(draft?.galleryFiles || []), ...files]) }
 
   return <div className={`app-shell theme-${theme}`}>
-    <aside className="sidebar"><div className="brand-mark"><span>PL</span><em>游迹册</em></div><div className="side-rule" /><nav><button className="nav-item active"><span className="nav-icon">◒</span>{t.timeline}<small>{summary.records}</small></button><div className="side-label">{language === 'zh' ? '档案概览' : 'OVERVIEW'}</div><div className="side-stat"><span>{t.local}</span><b>●</b></div><p className="side-hint">{t.localHint}</p></nav><div className="sidebar-footer">PLAYLOG<br /><span>VERSION 0.1</span></div></aside>
-    <main className="main-content"><header className="topbar"><div className="topbar-spacer" /><div className="topbar-actions"><span className="sync-dot"><i /> {t.local}</span><button className="theme-switch" onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')} aria-label={theme === 'dark' ? t.lightTheme : t.darkTheme} title={theme === 'dark' ? t.lightTheme : t.darkTheme}><span aria-hidden="true">{theme === 'dark' ? '☼' : '☾'}</span><small>{theme === 'dark' ? t.lightTheme : t.darkTheme}</small></button><button className="language-switch" onClick={() => setLanguage(language === 'zh' ? 'en' : 'zh')} aria-label="Switch language"><span className={language === 'zh' ? 'selected' : ''}>中</span><span>/</span><span className={language === 'en' ? 'selected' : ''}>EN</span></button><button className="avatar">Z</button></div></header>
+    <main className="main-content"><header className="topbar"><div className="topbar-brand"><div className="brand-mark"><span>PL</span><em>游迹册</em></div></div><div className="topbar-actions"><span className="sync-dot"><i /> {t.local}</span><button className="theme-switch" onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')} aria-label={theme === 'dark' ? t.lightTheme : t.darkTheme} title={theme === 'dark' ? t.lightTheme : t.darkTheme}><span aria-hidden="true">{theme === 'dark' ? '☼' : '☾'}</span><small>{theme === 'dark' ? t.lightTheme : t.darkTheme}</small></button><button className="language-switch" onClick={() => setLanguage(language === 'zh' ? 'en' : 'zh')} aria-label="Switch language"><span className={language === 'zh' ? 'selected' : ''}>中</span><span>/</span><span className={language === 'en' ? 'selected' : ''}>EN</span></button><button className="avatar">Z</button></div></header>
       <div className="content-wrap"><section className="hero"><div><p className="eyebrow">{t.eyebrow}</p><h1>{t.title}<span>.</span></h1><p className="hero-subtitle">{t.subtitle}</p></div><div className="hero-note"><span>✦</span>{t.dataNote}</div></section>
         <section className="metrics-grid"><article className="metric-card metric-primary"><span>{t.total}</span><strong>{formatPrice(summary.total, language)}</strong><small>FROM {summary.records} {language === 'zh' ? '条记录' : 'ENTRIES'}</small></article><article className="metric-card"><span>{t.games}</span><strong>{summary.games}</strong><small>{t.records}</small></article><article className="metric-card"><span>{t.unplayed}</span><strong>{summary.unplayed}</strong><small>{summary.records ? `${Math.round((summary.unplayed / summary.records) * 100)}%` : '0%'}</small></article></section>
         <section className="toolbar"><div className="section-heading"><p className="eyebrow">COLLECTION / {language === 'zh' ? '收藏' : 'LIBRARY'}</p><h2>{t.timeline}</h2></div><button className="primary-button" onClick={() => setDraft(draftFrom())}><span>＋</span>{t.add}</button></section>
         <section className="filters"><label className="search-field"><span>⌕</span><input value={search} onChange={(event) => setSearch(event.target.value)} placeholder={t.search} /></label><select value={category} onChange={(event) => setCategory(event.target.value as 'all' | Category)}><option value="all">{t.allCategories}</option>{categories.map((entry) => <option key={entry} value={entry}>{t.categoryNames[entry]}</option>)}</select><select value={playedFilter} onChange={(event) => setPlayedFilter(event.target.value as PlayedFilter)}><option value="all">{t.allStatus}</option><option value="played">{t.played}</option><option value="unplayed">{t.unplayedStatus}</option></select><span className="result-count">{items.length} {t.records}</span></section>
         {error && <div className="error-banner">{t.error}<button onClick={() => void load()}>↻</button></div>}
-        <section className="timeline-list">{loading ? <div className="empty-state"><span>⌁</span><strong>{t.loading}</strong></div> : Object.keys(grouped).map((monthKey) => { const monthItems = grouped[monthKey]; const monthTotal = monthItems.reduce((sum, item) => sum + Number(item.price || 0), 0); return <div className="month-group" key={monthKey}><div className="month-marker"><span>{formatMonth(`${monthKey}-01`, language)}</span><b>{formatPrice(monthTotal, language)}</b><i /></div><div className="month-items">{monthItems.map((item) => <button className="record-row" key={item.id} onClick={() => setSelected(item)}><Cover item={item} /><span className="record-copy"><strong>{item.title}</strong><span>{t.categoryNames[item.category]}{item.source ? ` · ${item.source}` : ''}</span></span><span className={`played-pill ${item.played ? 'is-played' : ''}`}>{item.played ? `✓ ${t.played}` : t.unplayedStatus}</span><strong className="record-price">{formatPrice(item.price, language)}</strong><span className="row-arrow">↗</span></button>)}</div></div> })}{!loading && items.length === 0 && <div className="empty-state"><span>⌁</span><strong>{t.empty}</strong><p>{t.emptyHint}</p></div>}</section>
+        <section className="timeline-list">{loading ? <div className="empty-state"><span>⌁</span><strong>{t.loading}</strong></div> : Object.keys(grouped).map((monthKey) => {
+          const monthItems = grouped[monthKey]
+          const monthTotal = monthItems.reduce((sum, item) => sum + Number(item.price || 0), 0)
+          return <div className="month-group" key={monthKey}>
+            <div className="month-marker"><span>{formatMonth(`${monthKey}-01`, language)}</span><b>{formatPrice(monthTotal, language)}</b><i /></div>
+            <div className="month-items">{monthItems.map((item, index) => <button className={`record-row timeline-card ${getTimelineSide(monthKey, index)}`} style={{ gridRow: Math.floor(index / 2) + 1 }} key={item.id} onClick={() => setSelected(item)}><Cover item={item} /><span className="record-copy"><strong>{item.title}</strong><span>{t.categoryNames[item.category]}{item.source ? ` · ${item.source}` : ''}</span></span><span className={`played-pill ${item.played ? 'is-played' : ''}`}>{item.played ? `✓ ${t.played}` : t.unplayedStatus}</span><strong className="record-price">{formatPrice(item.price, language)}</strong><span className="row-arrow">↗</span></button>)}</div>
+          </div>
+        })}{!loading && items.length === 0 && <div className="empty-state"><span>⌁</span><strong>{t.empty}</strong><p>{t.emptyHint}</p></div>}</section>
         <footer className="app-footer"><span>PLAYLOG · {currentYear}</span><span>{t.dataNote}</span></footer>
       </div></main>
 
