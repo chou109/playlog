@@ -267,3 +267,26 @@ h2 { font-size: 28px; letter-spacing: -.05em; }
   .timeline-card .record-copy span { font-size: clamp(10px, 2.5vw, 12px); }
   .timeline-card .record-price { font-size: clamp(11px, 3vw, 14px); font-weight: 600; }
 }
+
+/* Prices sit outside the record card on both sides of the axis. */
+.timeline-card .record-price { position: absolute; top: 50%; width: max-content; transform: translateY(-50%); padding: 4px 6px; border-radius: 5px; background: var(--panel); color: var(--ink); z-index: 2; pointer-events: none; }
+.month-group.left .record-price { right: calc(100% + 8px); }
+.month-group.right .record-price { left: calc(100% + 8px); }
+
+@media (min-width: 761px) {
+  .timeline-card .record-price { width: max-content; font-size: 18px; font-weight: 700; }
+}
+
+/* Small phones use a cover-first tile with the title below the cover. */
+@media (max-width: 520px) {
+  .timeline-card, .timeline-card.left, .timeline-card.right { width: calc(100% - 54px); min-height: 142px; padding: 10px 7px 8px; gap: 6px; flex-direction: column; align-items: center; justify-content: flex-start; }
+  .month-group.left .timeline-card { margin-left: auto; margin-right: 12px; }
+  .month-group.right .timeline-card { margin-left: 12px; margin-right: auto; }
+  .timeline-card .cover { width: clamp(52px, 18vw, 76px); height: clamp(66px, 24vw, 96px); border-radius: 10px; }
+  .timeline-card .record-copy { width: 100%; min-width: 0; align-items: center; text-align: center; gap: 2px; }
+  .timeline-card .record-copy strong { width: 100%; font-size: 12px; line-height: 1.2; }
+  .timeline-card .record-copy span { display: none; }
+  .timeline-card .record-price { font-size: 12px; padding: 3px 5px; }
+  .month-group.left .record-price { right: calc(100% + 5px); }
+  .month-group.right .record-price { left: calc(100% + 5px); }
+}
