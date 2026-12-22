@@ -22,13 +22,10 @@ const formatPrice = (value: number, language: Language) => `¥${new Intl.NumberF
 const formatMonth = (date: string, language: Language) => new Intl.DateTimeFormat(language === 'zh' ? 'zh-CN' : 'en-US', { year: 'numeric', month: 'long' }).format(new Date(`${date.slice(0, 7)}-01T00:00:00`))
 const getInitials = (title: string) => title.replace(/[^\p{Script=Han}A-Za-z0-9]/gu, '').slice(0, 2).toUpperCase() || 'PL'
 
-const getTimelineSide = (monthKey: string, index: number) => {
-  const seed = Array.from(monthKey).reduce((total, character) => total + character.codePointAt(0)!, 0)
-  return (seed + index) % 2 === 0 ? 'left' : 'right'
-}
+const getTimelineSide = (_monthKey: string, index: number) => index % 2 === 0 ? 'left' : 'right'
 
 function Cover({ item, size = 'normal' }: { item: TimelineItem; size?: 'normal' | 'large' }) {
-  return <div className={`cover cover-${item.category} cover-${size}`}>{item.cover ? <img src={item.cover} alt="" /> : <span>{getInitials(item.title)}</span>}<i>{categoryIcons[item.category]}</i></div>
+  return <div className={`cover cover-${item.category} cover-${size} ${item.played ? 'cover-played' : 'cover-unplayed'}`}>{item.cover ? <img src={item.cover} alt="" /> : <span>{getInitials(item.title)}</span>}<i>{categoryIcons[item.category]}</i></div>
 }
 
 const draftFrom = (item?: TimelineItem): Draft => item ? { ...item, source: item.source || '', description: item.description || '', cover: item.cover || '', gallery: item.gallery || [], galleryFiles: [] } : { date: new Date().toISOString().slice(0, 10), title: '', category: 'game', price: 0, played: false, source: '', description: '', cover: '', gallery: [], galleryFiles: [] }
@@ -94,12 +91,12 @@ function App() {
         <section className="toolbar"><div className="section-heading"><p className="eyebrow">COLLECTION / {language === 'zh' ? '收藏' : 'LIBRARY'}</p><h2>{t.timeline}</h2></div><button className="primary-button" onClick={() => setDraft(draftFrom())}><span>＋</span>{t.add}</button></section>
         <section className="filters"><label className="search-field"><span>⌕</span><input value={search} onChange={(event) => setSearch(event.target.value)} placeholder={t.search} /></label><select value={category} onChange={(event) => setCategory(event.target.value as 'all' | Category)}><option value="all">{t.allCategories}</option>{categories.map((entry) => <option key={entry} value={entry}>{t.categoryNames[entry]}</option>)}</select><select value={playedFilter} onChange={(event) => setPlayedFilter(event.target.value as PlayedFilter)}><option value="all">{t.allStatus}</option><option value="played">{t.played}</option><option value="unplayed">{t.unplayedStatus}</option></select><span className="result-count">{items.length} {t.records}</span></section>
         {error && <div className="error-banner">{t.error}<button onClick={() => void load()}>↻</button></div>}
-        <section className="timeline-list">{loading ? <div className="empty-state"><span>⌁</span><strong>{t.loading}</strong></div> : Object.keys(grouped).map((monthKey) => {
+        <section className="timeline-list">{loading ? <div className="empty-state"><span>⌁</span><strong>{t.loading}</strong></div> : Object.keys(grouped).map((monthKey, monthIndex) => {
           const monthItems = grouped[monthKey]
           const monthTotal = monthItems.reduce((sum, item) => sum + Number(item.price || 0), 0)
-          return <div className="month-group" key={monthKey}>
-            <div className="month-marker"><span>{formatMonth(`${monthKey}-01`, language)}</span><b>{formatPrice(monthTotal, language)}</b><i /></div>
-            <div className="month-items">{monthItems.map((item, index) => <button className={`record-row timeline-card ${getTimelineSide(monthKey, index)}`} style={{ gridRow: Math.floor(index / 2) + 1 }} key={item.id} onClick={() => setSelected(item)}><Cover item={item} /><span className="record-copy"><strong>{item.title}</strong><span>{t.categoryNames[item.category]}{item.source ? ` · ${item.source}` : ''}</span></span><span className={`played-pill ${item.played ? 'is-played' : ''}`}>{item.played ? `✓ ${t.played}` : t.unplayedStatus}</span><strong className="record-price">{formatPrice(item.price, language)}</strong><span className="row-arrow">↗</span></button>)}</div>
+          return <div className={`month-group ${getTimelineSide(monthKey, monthIndex)}`} key={monthKey}>
+            <div className="month-marker"><i /></div>
+            <div className="month-content"><div className="month-heading"><span>{formatMonth(`${monthKey}-01`, language)}</span><b>{formatPrice(monthTotal, language)}</b></div><div className="month-items">{monthItems.map((item) => <button className="record-row timeline-card" key={item.id} onClick={() => setSelected(item)}><Cover item={item} /><span className="record-copy"><strong>{item.title}</strong><span>{t.categoryNames[item.category]}{item.source ? ` · ${item.source}` : ''}</span></span><span className={`played-pill ${item.played ? 'is-played' : ''}`}>{item.played ? `✓ ${t.played}` : t.unplayedStatus}</span><strong className="record-price">{formatPrice(item.price, language)}</strong><span className="row-arrow">↗</span></button>)}</div></div>
           </div>
         })}{!loading && items.length === 0 && <div className="empty-state"><span>⌁</span><strong>{t.empty}</strong><p>{t.emptyHint}</p></div>}</section>
         <footer className="app-footer"><span>PLAYLOG · {currentYear}</span><span>{t.dataNote}</span></footer>

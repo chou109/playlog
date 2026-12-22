@@ -132,6 +132,10 @@ h2 { font-size: 28px; letter-spacing: -.05em; }
 .app-shell.theme-light .upload-cover-box, .app-shell.theme-light .upload-gallery-box { border-color: rgba(31,62,52,.2); }
 .app-shell.theme-light .file-chip { background: rgba(31,62,52,.07); }
 
+/* Played state is carried by the cover so the timeline stays easy to scan. */
+.cover-unplayed { filter: brightness(.62) saturate(.78); }
+.cover-played { filter: none; }
+
 /* Timeline layout */
 .app-shell { display: block; }
 .main-content { width: 100%; }
@@ -180,4 +184,64 @@ h2 { font-size: 28px; letter-spacing: -.05em; }
   .timeline-card.left::after, .timeline-card.right::after { left: -15px; right: auto; width: 15px; }
   .app-shell.theme-light .month-marker { background: transparent; }
   .app-shell.theme-light .month-marker i { box-shadow: 0 0 0 4px #f4f7f2; }
+}
+
+/* Keep each month's records on one side of the central axis */
+.month-group { grid-template-columns: minmax(0, 1fr) 112px minmax(0, 1fr); align-items: start; }
+.month-items { display: flex; flex-direction: column; gap: 8px; }
+.month-marker { grid-column: 2; grid-row: 1; width: 112px; height: 40px; padding: 0; border: 0; border-radius: 0; background: transparent; box-shadow: none; justify-content: center; }
+.month-marker i { left: 50%; top: 15px; transform: translateX(-50%); }
+.month-content { grid-row: 1; position: relative; min-width: 0; }
+.month-group.left .month-content { grid-column: 1; }
+.month-group.right .month-content { grid-column: 3; }
+.month-heading { min-height: 40px; display: flex; align-items: center; gap: 12px; margin-bottom: 10px; }
+.month-heading span { color: var(--ink); font-size: 15px; font-weight: 800; }
+.month-heading b { color: var(--accent); font: 12px 'DM Mono', monospace; font-weight: 500; }
+.month-group.left .month-heading { justify-content: flex-end; text-align: right; }
+.month-content::before { content: ''; position: absolute; top: 20px; width: 22px; height: 1px; background: var(--line); pointer-events: none; }
+.month-group.left .month-content::before { right: -22px; }
+.month-group.right .month-content::before { left: -22px; }
+.timeline-card { width: 100%; min-height: 82px; padding: 10px 13px 10px 10px; }
+.timeline-card::after { display: none; }
+
+@media (max-width: 760px) {
+  .month-group { grid-template-columns: 40px minmax(0, 1fr); gap: 0 15px; }
+  .month-marker { grid-column: 1; grid-row: 1; width: 40px; height: 34px; }
+  .month-marker i { left: 20px; top: 12px; transform: translateX(-50%); }
+  .month-content, .month-group.left .month-content, .month-group.right .month-content { grid-column: 2; grid-row: 1; }
+  .month-heading, .month-group.left .month-heading { justify-content: flex-start; text-align: left; min-height: 34px; margin-bottom: 10px; }
+  .month-content::before, .month-group.left .month-content::before, .month-group.right .month-content::before { left: -15px; right: auto; top: 17px; width: 15px; }
+  .timeline-card { grid-column: auto !important; grid-row: auto !important; margin-bottom: 0; }
+}
+
+/* Keep the two-sided timeline on narrow screens too. Each month owns one side. */
+@media (max-width: 760px) {
+  .timeline-list { padding-left: 0; padding-right: 0; }
+  .timeline-list::before { left: 50%; right: auto; width: 2px; transform: translateX(-1px); }
+  .month-group { grid-template-columns: minmax(0, 1fr) 30px minmax(0, 1fr); gap: 0 10px; margin-bottom: 48px; }
+  .month-marker { grid-column: 2; grid-row: 1; width: 30px; height: 34px; padding: 0; }
+  .month-marker i { left: 15px; top: 12px; transform: translateX(-50%); }
+  .month-content, .month-group.left .month-content, .month-group.right .month-content { grid-row: 1; min-width: 0; }
+  .month-group.left .month-content { grid-column: 1; }
+  .month-group.right .month-content { grid-column: 3; }
+  .month-heading, .month-group.left .month-heading, .month-group.right .month-heading { min-height: 34px; margin-bottom: 10px; gap: 6px; }
+  .month-group.left .month-heading { justify-content: flex-end; text-align: right; }
+  .month-group.right .month-heading { justify-content: flex-start; text-align: left; }
+  .month-heading span { font-size: 13px; }
+  .month-heading b { font-size: 10px; }
+  .month-content::before, .month-group.left .month-content::before, .month-group.right .month-content::before { top: 17px; width: 10px; }
+  .month-group.left .month-content::before { right: -10px; left: auto; }
+  .month-group.right .month-content::before { left: -10px; right: auto; }
+  .month-items { gap: 10px; }
+  .timeline-card, .timeline-card.left, .timeline-card.right { grid-column: auto !important; grid-row: auto !important; width: calc(100% - clamp(44px, 10vw, 72px)); min-width: 0; min-height: 68px; margin: 0; padding: 8px; overflow: visible; }
+  .month-group.left .timeline-card { margin-left: auto; margin-right: clamp(14px, 3vw, 22px); }
+  .month-group.right .timeline-card { margin-left: clamp(14px, 3vw, 22px); margin-right: auto; }
+  .timeline-card .cover { width: 42px; height: 52px; }
+  .record-copy { gap: 4px; }
+  .record-copy strong { font-size: 11px; }
+  .record-copy span { font-size: 10px; }
+  .played-pill, .row-arrow { display: none; }
+  .record-price { position: absolute; top: 50%; width: max-content; transform: translateY(-50%); padding: 2px 3px; border-radius: 4px; background: var(--panel); font-size: 10px; z-index: 2; pointer-events: none; }
+  .month-group.left .record-price { right: calc(100% + 4px); }
+  .month-group.right .record-price { left: calc(100% + 4px); }
 }
