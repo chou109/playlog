@@ -6,15 +6,14 @@ import type { CategoryOption, CoverOrientation, CoverSearchResult, Summary } fro
 import './App.css'
 
 type Language = 'zh' | 'en'
-type Theme = 'dark' | 'light'
 type PlayedFilter = 'all' | 'played' | 'unplayed'
 type Draft = { id?: string; date: string; title: string; category: Category; price: number; played: boolean; source: string; description: string; cover: string; coverPath?: string; gallery: string[]; coverFile?: File | null; galleryFiles: File[] }
 type CoverSearchState = { query: string; results: CoverSearchResult[]; loading: boolean; error: string }
 
 const currentYear = new Date().getFullYear()
 const copy = {
-  zh: { eyebrow: 'PERSONAL LIBRARY / 个人档案', title: '游迹册', subtitle: '把每一次购买、每一段体验，整理成一条可回看的时间轴。', timeline: '时间轴', records: '条记录', total: '累计支出', games: '游戏记录', unplayed: '尚未游玩', add: '添加记录', search: '搜索名称、备注或来源', allCategories: '全部分类', allStatus: '全部状态', played: '玩过', unplayedStatus: '没玩过', monthTotal: '本月合计', empty: '没有找到匹配的记录', emptyHint: '换一个关键词，或者添加一条新的收藏记录。', detail: '记录详情', edit: '编辑', delete: '删除', close: '关闭', save: '保存记录', cancel: '取消', lightTheme: '浅色主题', darkTheme: '深色主题', createTitle: '添加一条记录', editTitle: '编辑记录', name: '名称', date: '日期', category: '分类', price: '价格', source: '来源 / 标签', intro: '简介', cover: '封面', gallery: '相册图片', uploadCover: '上传封面', uploadGallery: '添加图片', noIntro: '还没有简介，点击编辑补充这段记录。', noGallery: '暂时没有相册图片', playedLabel: '我玩过了', local: '数据已连接', localHint: '记录保存在 SQLite 数据库中', dataNote: '金额根据明细实时计算', loading: '正在读取档案…', error: '接口暂时无法连接，请先启动 API 服务' },
-  en: { eyebrow: 'PERSONAL LIBRARY / 个人档案', title: 'Playlog', subtitle: 'Turn every purchase and playthrough into a timeline worth revisiting.', timeline: 'Timeline', records: 'records', total: 'Total spent', games: 'Game records', unplayed: 'Backlog', add: 'Add record', search: 'Search title, note or source', allCategories: 'All categories', allStatus: 'All status', played: 'Played', unplayedStatus: 'Unplayed', monthTotal: 'Month total', empty: 'No matching records', emptyHint: 'Try another keyword or add a new entry to your library.', detail: 'Record details', edit: 'Edit', delete: 'Delete', close: 'Close', save: 'Save record', cancel: 'Cancel', lightTheme: 'Light theme', darkTheme: 'Dark theme', createTitle: 'Add a record', editTitle: 'Edit record', name: 'Title', date: 'Date', category: 'Category', price: 'Price', source: 'Source / tag', intro: 'Description', cover: 'Cover', gallery: 'Gallery images', uploadCover: 'Upload cover', uploadGallery: 'Add images', noIntro: 'No description yet. Add one when you edit this record.', noGallery: 'No gallery images yet', playedLabel: 'I have played it', local: 'API connected', localHint: 'Records are stored in SQLite', dataNote: 'Totals are calculated from item prices', loading: 'Loading library…', error: 'The API is unavailable. Start the server first.' },
+  zh: { eyebrow: 'PERSONAL LIBRARY / 个人档案', title: '游迹册', subtitle: '把每一次购买、每一段体验，整理成一条可回看的时间轴。', timeline: '时间轴', records: '条记录', total: '累计支出', games: '游戏记录', unplayed: '尚未游玩', add: '添加记录', search: '搜索名称、备注或来源', allCategories: '全部分类', allStatus: '全部状态', played: '玩过', unplayedStatus: '没玩过', monthTotal: '本月合计', empty: '没有找到匹配的记录', emptyHint: '换一个关键词，或者添加一条新的收藏记录。', detail: '记录详情', edit: '编辑', delete: '删除', close: '关闭', save: '保存记录', cancel: '取消', createTitle: '添加一条记录', editTitle: '编辑记录', name: '名称', date: '日期', category: '分类', price: '价格', source: '来源 / 标签', intro: '简介', cover: '封面', gallery: '相册图片', uploadCover: '上传封面', uploadGallery: '添加图片', noIntro: '还没有简介，点击编辑补充这段记录。', noGallery: '暂时没有相册图片', playedLabel: '我玩过了', local: '数据已连接', localHint: '记录保存在 SQLite 数据库中', dataNote: '金额根据明细实时计算', loading: '正在读取档案…', error: '接口暂时无法连接，请先启动 API 服务' },
+  en: { eyebrow: 'PERSONAL LIBRARY / 个人档案', title: 'Playlog', subtitle: 'Turn every purchase and playthrough into a timeline worth revisiting.', timeline: 'Timeline', records: 'records', total: 'Total spent', games: 'Game records', unplayed: 'Backlog', add: 'Add record', search: 'Search title, note or source', allCategories: 'All categories', allStatus: 'All status', played: 'Played', unplayedStatus: 'Unplayed', monthTotal: 'Month total', empty: 'No matching records', emptyHint: 'Try another keyword or add a new entry to your library.', detail: 'Record details', edit: 'Edit', delete: 'Delete', close: 'Close', save: 'Save record', cancel: 'Cancel', createTitle: 'Add a record', editTitle: 'Edit record', name: 'Title', date: 'Date', category: 'Category', price: 'Price', source: 'Source / tag', intro: 'Description', cover: 'Cover', gallery: 'Gallery images', uploadCover: 'Upload cover', uploadGallery: 'Add images', noIntro: 'No description yet. Add one when you edit this record.', noGallery: 'No gallery images yet', playedLabel: 'I have played it', local: 'API connected', localHint: 'Records are stored in SQLite', dataNote: 'Totals are calculated from item prices', loading: 'Loading library…', error: 'The API is unavailable. Start the server first.' },
 } as const
 
 const extraCopy = {
@@ -57,7 +56,6 @@ const draftFrom = (item?: TimelineItem): Draft => item ? { ...item, source: item
 
 function App() {
   const [language, setLanguage] = useState<Language>(() => (localStorage.getItem('playlog-language') as Language) || 'zh')
-  const [theme, setTheme] = useState<Theme>(() => (localStorage.getItem('playlog-theme') as Theme) || 'light')
   const [items, setItems] = useState<TimelineItem[]>([])
   const [summary, setSummary] = useState<Summary>({ total: 0, records: 0, games: 0, unplayed: 0 })
   const [categoryOptions, setCategoryOptions] = useState<CategoryOption[]>(defaultCategoryOptions)
@@ -89,7 +87,6 @@ function App() {
   }, [search, category, playedFilter])
 
   useEffect(() => { localStorage.setItem('playlog-language', language) }, [language])
-  useEffect(() => { localStorage.setItem('playlog-theme', theme) }, [theme])
   useEffect(() => { localStorage.setItem('playlog-cover-orientation', coverOrientation) }, [coverOrientation])
   useEffect(() => { void Promise.resolve().then(load) }, [load])
 
@@ -158,8 +155,8 @@ function App() {
     }
   }
 
-  return <div className={`app-shell theme-${theme} cover-mode-${coverOrientation}`}>
-    <main className="main-content"><header className="topbar"><div className="topbar-brand"><div className="brand-mark"><span>PL</span><em>游迹册</em></div></div><div className="topbar-actions"><span className="sync-dot"><i /> {t.local}</span><button className="theme-switch" onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')} aria-label={theme === 'dark' ? t.lightTheme : t.darkTheme} title={theme === 'dark' ? t.lightTheme : t.darkTheme}><span aria-hidden="true">{theme === 'dark' ? '☼' : '☾'}</span><small>{theme === 'dark' ? t.lightTheme : t.darkTheme}</small></button><button className="language-switch" onClick={() => setLanguage(language === 'zh' ? 'en' : 'zh')} aria-label="Switch language"><span className={language === 'zh' ? 'selected' : ''}>中</span><span>/</span><span className={language === 'en' ? 'selected' : ''}>EN</span></button><button className="avatar">Z</button></div></header>
+  return <div className={`app-shell cover-mode-${coverOrientation}`}>
+    <main className="main-content"><header className="topbar"><div className="topbar-brand"><div className="brand-mark"><span>PL</span><em>游迹册</em></div></div><div className="topbar-actions"><span className="sync-dot"><i /> {t.local}</span><button className="language-switch" onClick={() => setLanguage(language === 'zh' ? 'en' : 'zh')} aria-label="Switch language"><span className={language === 'zh' ? 'selected' : ''}>中</span><span>/</span><span className={language === 'en' ? 'selected' : ''}>EN</span></button><button className="avatar">Z</button></div></header>
       <div className="content-wrap"><section className="hero"><div><p className="eyebrow">{t.eyebrow}</p><h1>{t.title}<span>.</span></h1><p className="hero-subtitle">{t.subtitle}</p></div><div className="hero-note"><span>✦</span>{t.dataNote}</div></section>
         <section className="metrics-grid"><article className="metric-card metric-primary"><span>{t.total}</span><strong>{formatPrice(summary.total, language)}</strong><small>FROM {summary.records} {language === 'zh' ? '条记录' : 'ENTRIES'}</small></article><article className="metric-card"><span>{t.games}</span><strong>{summary.games}</strong><small>{t.records}</small></article><article className="metric-card"><span>{t.unplayed}</span><strong>{summary.unplayed}</strong><small>{summary.records ? `${Math.round((summary.unplayed / summary.records) * 100)}%` : '0%'}</small></article></section>
         <section className="toolbar"><div className="section-heading"><p className="eyebrow">COLLECTION / {language === 'zh' ? '收藏' : 'LIBRARY'}</p><h2>{t.timeline}</h2></div><button className="primary-button" onClick={() => setDraft(draftFrom())}><span>＋</span>{t.add}</button></section>
