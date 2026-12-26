@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import type { ChangeEvent, FormEvent } from 'react'
+import type { ChangeEvent, FormEvent, PointerEvent } from 'react'
 import type { Category, TimelineItem } from './data/seed'
 import { addCategory, getSummary, importCover, listCategories, listItems, removeItem, saveItem, searchCovers } from './api'
 import type { CategoryOption, CoverOrientation, CoverSearchResult, Summary } from './api'
@@ -46,7 +46,69 @@ const formatRecordPrice = (item: TimelineItem, language: Language) => item.sourc
 const formatMonth = (date: string, language: Language) => new Intl.DateTimeFormat(language === 'zh' ? 'zh-CN' : 'en-US', { year: 'numeric', month: 'long' }).format(new Date(`${date.slice(0, 7)}-01T00:00:00`))
 const getInitials = (title: string) => title.replace(/[^\p{Script=Han}A-Za-z0-9]/gu, '').slice(0, 2).toUpperCase() || 'PL'
 
-const getTimelineSide = (_monthKey: string, index: number) => index % 2 === 0 ? 'left' : 'right'
+type Month = { key: string; label: string; items: TimelineItem[]; price: string }
+
+function MonthNav({ months, language }: { months: Month[]; language: Language }) {
+  const [active, setActive] = useState(months[0].key)
+  const [touchIndex, setTouchIndex] = useState<number | null>(null)
+
+  useEffect(() => {
+    const headings = months.map(({ key }) => document.getElementById(`month-${key}`)!)
+    const sync = () => {
+      let index = headings.findLastIndex((heading) => heading.getBoundingClientRect().top <= 50)
+      // Several compact rows can share the same final scroll position.
+      if (window.scrollY > 0 && window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 1) {
+        const focused = headings.findIndex((heading) => heading === document.activeElement && heading.getBoundingClientRect().top >= 0)
+        index = focused >= 0 ? focused : headings.length - 1
+      }
+      setActive(months[Math.max(index, 0)].key)
+    }
+    const observer = new ResizeObserver(sync)
+    observer.observe(document.getElementById('timeline-months')!)
+    window.addEventListener('scroll', sync, { passive: true })
+    window.addEventListener('resize', sync)
+    return () => {
+      observer.disconnect()
+      window.removeEventListener('scroll', sync)
+      window.removeEventListener('resize', sync)
+    }
+  }, [months])
+
+  const jump = (key: string) => {
+    const heading = document.getElementById(`month-${key}`)
+    if (!heading) return
+    heading.focus({ preventScroll: true })
+    heading.scrollIntoView({ block: 'start' })
+    setActive(key)
+  }
+
+  const previewTouch = (event: PointerEvent<HTMLElement>) => {
+    if (event.pointerType !== 'touch') return
+    if (event.type === 'pointerdown') event.currentTarget.setPointerCapture(event.pointerId)
+    const { top, height } = event.currentTarget.getBoundingClientRect()
+    const index = Math.floor((event.clientY - top) / height * months.length)
+    setTouchIndex(Math.min(months.length - 1, Math.max(0, index)))
+  }
+
+  return <nav className="month-nav" aria-label={language === 'zh' ? '快速定位' : 'Jump to month'}
+    onPointerDown={previewTouch} onPointerMove={previewTouch} onPointerCancel={() => setTouchIndex(null)}
+    onPointerUp={() => {
+      if (touchIndex !== null) jump(months[touchIndex].key)
+      setTouchIndex(null)
+    }}>
+    {months.map(({ key, label, price, items }, index) => (
+      <button type="button" key={key} aria-label={label} aria-controls={`month-${key}`}
+        aria-current={key === active ? 'location' : undefined} onClick={() => jump(key)}
+        data-year-start={key.slice(0, 4) !== months[index - 1]?.key.slice(0, 4) || undefined}
+        data-preview={index === touchIndex || undefined}>
+        <span className="month-preview" aria-hidden="true">
+          <strong>{label}<b>{price}</b></strong>
+          <span>{items.map((item) => item.title).join(language === 'zh' ? '、' : ' · ')}</span>
+        </span>
+      </button>
+    ))}
+  </nav>
+}
 
 function Cover({ item, size = 'normal' }: { item: TimelineItem; size?: 'normal' | 'large' }) {
   return <div className={`cover cover-${item.category} cover-${size} ${item.played ? 'cover-played' : 'cover-unplayed'}`}>{item.cover ? <img src={item.cover} alt="" /> : <span>{getInitials(item.title)}</span>}</div>
@@ -62,6 +124,7 @@ function App() {
   const [search, setSearch] = useState('')
   const [category, setCategory] = useState<'all' | Category>('all')
   const [playedFilter, setPlayedFilter] = useState<PlayedFilter>('all')
+  const [collapsed, setCollapsed] = useState<Set<string>>(() => new Set())
   const [coverOrientation, setCoverOrientation] = useState<CoverOrientation>(() => (localStorage.getItem('playlog-cover-orientation') as CoverOrientation) || 'portrait')
   const [selected, setSelected] = useState<TimelineItem | null>(null)
   const [draft, setDraft] = useState<Draft | null>(null)
@@ -90,7 +153,27 @@ function App() {
   useEffect(() => { localStorage.setItem('playlog-cover-orientation', coverOrientation) }, [coverOrientation])
   useEffect(() => { void Promise.resolve().then(load) }, [load])
 
-  const grouped = useMemo(() => items.reduce<Record<string, TimelineItem[]>>((groups, item) => { const key = item.date.slice(0, 7); groups[key] = groups[key] || []; groups[key].push(item); return groups }, {}), [items])
+  const months = useMemo(() => {
+    const groups: Record<string, TimelineItem[]> = {}
+    for (const item of items) {
+      const key = item.date.slice(0, 7)
+      groups[key] ??= []
+      groups[key].push(item)
+    }
+    return Object.entries(groups).map(([key, entries]) => ({
+      key, label: formatMonth(key, language), items: entries,
+      price: formatPrice(entries.reduce((sum, item) => sum + Number(item.price || 0), 0), language),
+    }))
+  }, [items, language])
+  const allCollapsed = months.every(({ key }) => collapsed.has(key))
+  const toggleMonths = (entries: Month[], fold: boolean) => {
+    const next = new Set(collapsed)
+    for (const { key } of entries) {
+      if (fold) next.add(key)
+      else next.delete(key)
+    }
+    setCollapsed(next)
+  }
   const updateDraft = <K extends keyof Draft>(key: K, value: Draft[K]) => setDraft((current) => current ? { ...current, [key]: value } : current)
   const refreshAfterMutation = async (nextSelected?: TimelineItem | null) => { setDraft(null); if (nextSelected) setSelected(nextSelected); await load() }
 
@@ -159,17 +242,41 @@ function App() {
     <main className="main-content"><header className="topbar"><div className="topbar-brand"><div className="brand-mark"><span>PL</span><em>游迹册</em></div></div><div className="topbar-actions"><span className="sync-dot"><i /> {t.local}</span><button className="language-switch" onClick={() => setLanguage(language === 'zh' ? 'en' : 'zh')} aria-label="Switch language"><span className={language === 'zh' ? 'selected' : ''}>中</span><span>/</span><span className={language === 'en' ? 'selected' : ''}>EN</span></button><button className="avatar">Z</button></div></header>
       <div className="content-wrap"><section className="hero"><div><p className="eyebrow">{t.eyebrow}</p><h1>{t.title}<span>.</span></h1><p className="hero-subtitle">{t.subtitle}</p></div><div className="hero-note"><span>✦</span>{t.dataNote}</div></section>
         <section className="metrics-grid"><article className="metric-card metric-primary"><span>{t.total}</span><strong>{formatPrice(summary.total, language)}</strong><small>FROM {summary.records} {language === 'zh' ? '条记录' : 'ENTRIES'}</small></article><article className="metric-card"><span>{t.games}</span><strong>{summary.games}</strong><small>{t.records}</small></article><article className="metric-card"><span>{t.unplayed}</span><strong>{summary.unplayed}</strong><small>{summary.records ? `${Math.round((summary.unplayed / summary.records) * 100)}%` : '0%'}</small></article></section>
-        <section className="toolbar"><div className="section-heading"><p className="eyebrow">COLLECTION / {language === 'zh' ? '收藏' : 'LIBRARY'}</p><h2>{t.timeline}</h2></div><button className="primary-button" onClick={() => setDraft(draftFrom())}><span>＋</span>{t.add}</button></section>
+        <section className="toolbar">
+          <div className="section-heading"><p className="eyebrow">COLLECTION / {language === 'zh' ? '收藏' : 'LIBRARY'}</p><h2>{t.timeline}</h2></div>
+          <div className="toolbar-actions">
+            {!loading && months.length > 0 && <button type="button" className="toggle-months" aria-controls="timeline-months" onClick={() => toggleMonths(months, !allCollapsed)}>
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+                <path d={allCollapsed ? 'M3 6L8 1L13 6M3 10L8 15L13 10' : 'M3 1L8 6L13 1M3 15L8 10L13 15'} />
+              </svg>
+              {language === 'zh' ? (allCollapsed ? '全部展开' : '全部折叠') : (allCollapsed ? 'Expand all' : 'Collapse all')}
+            </button>}
+            <button className="primary-button" onClick={() => setDraft(draftFrom())}><span>＋</span>{t.add}</button>
+          </div>
+        </section>
         <section className="filters"><label className="search-field"><span>⌕</span><input value={search} onChange={(event) => setSearch(event.target.value)} placeholder={t.search} /></label><select value={category} onChange={(event) => setCategory(event.target.value as 'all' | Category)}><option value="all">{t.allCategories}</option>{categoryOptions.map((entry) => <option key={entry.id} value={entry.id}>{getCategoryLabel(entry.id, categoryOptions, language)}</option>)}</select><select value={playedFilter} onChange={(event) => setPlayedFilter(event.target.value as PlayedFilter)}><option value="all">{t.allStatus}</option><option value="played">{t.played}</option><option value="unplayed">{t.unplayedStatus}</option></select><div className="display-mode" aria-label={t.displayMode}><span>{t.displayMode}</span><button type="button" className={coverOrientation === 'portrait' ? 'active' : ''} onClick={() => setCoverOrientation('portrait')}>{t.portrait}</button><button type="button" className={coverOrientation === 'landscape' ? 'active' : ''} onClick={() => setCoverOrientation('landscape')}>{t.landscape}</button></div><span className="result-count">{items.length} {t.records}</span></section>
         {error && <div className="error-banner">{t.error}<button onClick={() => void load()}>↻</button></div>}
-        <section className="timeline-list">{loading ? <div className="empty-state"><span>⌁</span><strong>{t.loading}</strong></div> : Object.keys(grouped).map((monthKey, monthIndex) => {
-          const monthItems = grouped[monthKey]
-          const monthTotal = monthItems.reduce((sum, item) => sum + Number(item.price || 0), 0)
-          return <div className={`month-group ${getTimelineSide(monthKey, monthIndex)}`} key={monthKey}>
-            <div className="month-marker"><i /></div>
-            <div className="month-content"><div className="month-heading"><span>{formatMonth(`${monthKey}-01`, language)}</span><b>{formatPrice(monthTotal, language)}</b></div><div className="month-items">{monthItems.map((item) => <button className="record-row timeline-card" key={item.id} onClick={() => setSelected(item)} aria-label={`${item.title}, ${formatRecordPrice(item, language)}`}><span className="record-copy"><strong>{item.title}</strong><strong className="record-price">{formatRecordPrice(item, language)}</strong></span><span className="cover-stage"><Cover item={item} /></span></button>)}</div></div>
-          </div>
-        })}{!loading && items.length === 0 && <div className="empty-state"><span>⌁</span><strong>{t.empty}</strong><p>{t.emptyHint}</p></div>}</section>
+        {loading ? <div className="empty-state"><span>⌁</span><strong>{t.loading}</strong></div>
+          : !months.length ? <div className="empty-state"><span>⌁</span><strong>{t.empty}</strong><p>{t.emptyHint}</p></div>
+          : <>
+            <MonthNav months={months} language={language} />
+            <section className="timeline-list" id="timeline-months">
+              {months.map((month, index) => {
+                const { key, label, price } = month
+                const folded = collapsed.has(key)
+                return <div className={`month-group ${index % 2 ? 'right' : 'left'}${folded ? ' is-folded' : ''}`} key={key}>
+                  <button type="button" className="month-heading" id={`month-${key}`} aria-expanded={!folded}
+                    aria-controls={`items-${key}`} onClick={() => toggleMonths([month], !folded)}>
+                    <span className="month-summary"><span>{label}</span><b>{price}</b></span>
+                    <i className="month-marker" aria-hidden="true" />
+                  </button>
+                  <div className="month-items" id={`items-${key}`} hidden={folded}>
+                    {!folded && month.items.map((item) => <button className="record-row timeline-card" key={item.id} onClick={() => setSelected(item)} aria-label={`${item.title}, ${formatRecordPrice(item, language)}`}><span className="record-copy"><strong>{item.title}</strong><strong className="record-price">{formatRecordPrice(item, language)}</strong></span><span className="cover-stage"><Cover item={item} /></span></button>)}
+                  </div>
+                </div>
+              })}
+            </section>
+          </>}
         <footer className="app-footer"><span>PLAYLOG · {currentYear}</span><span>{t.dataNote}</span></footer>
       </div></main>
 

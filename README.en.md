@@ -19,7 +19,8 @@ The default deployment is a local single-user setup without accounts. Images are
 
 | Area | What it provides |
 | --- | --- |
-| Timeline | Reverse chronological groups with monthly subtotals and a grand total |
+| Timeline | Select a month or its arrow to hide or show its entries. **Collapse all** keeps each month and its total together on alternating sides of the timeline |
+| Quick navigation | Each tick on the right represents a month. Hover to preview the month, total and entry titles, then click to jump. On touchscreens, slide along the ticks to preview and release to jump |
 | Pricing | Live totals from item prices, with notes for free claims, family libraries, XGP and resale recovery |
 | Categories | Games, consoles, peripherals and subscriptions, with custom types available in the editor |
 | Covers | Portrait or landscape display, Steam search for games, Openverse search for other types, plus URL import and local upload |
@@ -82,6 +83,8 @@ Game cover search uses the Steam Store API by default. If `STEAMGRIDDB_API_KEY` 
 The repository is seeded with the supplied game list plus separate entries for Xbox Game Pass, Nintendo Switch OLED and Nintendo Switch 2. Free claims, family-library access and XGP titles are stored with a price of `0` and a source label. Monthly totals are never read from a manually typed summary. They are recalculated from the item rows.
 
 When a source list contains a mismatch between a handwritten total and its item prices, the application intentionally follows the item prices. The bundled seed currently contains 137 records on first initialization.
+
+Search and filters update the month list and subtotals. Total spent always covers the entire library. Jumping to a month preserves its expanded or collapsed state.
 
 ## Project structure
 
