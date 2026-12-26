@@ -39,11 +39,39 @@ export type CoverSearchResult = {
   attribution?: string
 }
 
-const requestJson = async <T>(input: RequestInfo | URL, init?: RequestInit): Promise<T> => {
-  const response = await fetch(input, init)
+export type User = { id: string; name: string; role: 'admin' | 'member' }
+export type Session = { user: User | null; setupNeeded: boolean }
+export type Member = { id: string; name: string; disabled: boolean }
+export type SignInMode = 'login' | 'register' | 'setup'
+let actor = 'guest'
+
+export const requestJson = async <T>(input: string, init?: RequestInit): Promise<T> => {
+  const response = await fetch(input, { ...init, headers: { 'X-Playlog': actor, ...init?.headers } })
+  if (response.status === 401 && actor !== 'guest') {
+    actor = 'guest'
+    window.location.reload()
+  }
   if (!response.ok) throw new Error((await response.json().catch(() => null))?.message || `Request failed: ${response.status}`)
   return response.status === 204 ? (undefined as T) : response.json()
 }
+
+export async function getSession() {
+  const result = await requestJson<Session>('/api/session')
+  actor = result.user?.id || 'guest'
+  return result
+}
+
+export async function signIn(mode: SignInMode, name: string, password: string, code?: string) {
+  const session = await requestJson<Session>('/api/auth/' + mode, {
+    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name, password, code }),
+  })
+  actor = session.user?.id || 'guest'
+}
+export const signOut = () => requestJson<void>('/api/auth/logout', { method: 'POST' })
+export const listMembers = () => requestJson<Member[]>('/api/users')
+export const setDisabled = (id: string, disabled: boolean) => requestJson<void>('/api/users/' + id, {
+  method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ disabled }),
+})
 
 export const listItems = (filters: { search?: string; category?: string; played?: string } = {}) => {
   const query = new URLSearchParams()

@@ -2,7 +2,8 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } fr
 import type { ChangeEvent, CSSProperties, FormEvent, MouseEvent, PointerEvent } from 'react'
 import type { Category, TimelineItem } from './data/seed'
 import { addCategory, getSummary, listCategories, listItems, removeItem, saveItem } from './api'
-import type { CategoryOption, CoverOrientation, Preferences, Summary } from './api'
+import type { CategoryOption, CoverOrientation, Preferences, Summary, User } from './api'
+import { AccountMenu } from './Account'
 import { usePreferences } from './usePreferences'
 import { captureTimelinePosition } from './timelinePosition'
 import './App.css'
@@ -176,7 +177,7 @@ function showClick(event: MouseEvent<HTMLDivElement>) {
   ], { duration: 440, easing: 'ease-out' })
 }
 
-function App({ initial }: { initial: Preferences }) {
+function App({ initial, user }: { initial: Preferences; user: User }) {
   const { preferences, updatePreferences, saveFailed } = usePreferences(initial)
   const { language, theme, category, playedFilter, coverOrientation } = preferences
   const collapsed = useMemo(() => new Set(preferences.collapsed), [preferences.collapsed])
@@ -302,7 +303,7 @@ function App({ initial }: { initial: Preferences }) {
           <span className="sync-dot"><i /> {t.local}</span>
           <ThemeShop language={language} theme={theme} onChange={(theme) => void updatePreferences({ theme })} />
           <button className="language-switch" onClick={() => void updatePreferences({ language: language === 'zh' ? 'en' : 'zh' })} aria-label="Switch language"><span className={language === 'zh' ? 'selected' : ''}>中</span><span>/</span><span className={language === 'en' ? 'selected' : ''}>EN</span></button>
-          <button className="avatar">Z</button>
+          <AccountMenu user={user} language={language} />
         </div>
       </header>
       <div className="content-wrap" lang={language}>
@@ -375,7 +376,12 @@ function App({ initial }: { initial: Preferences }) {
           </div>}
           {error && <div className="error-banner">{t.error}<button onClick={() => void load()}>↻</button></div>}
           {loading ? <div className="empty-state"><span>⌁</span><strong>{t.loading}</strong></div>
-            : !months.length ? <div className="empty-state"><span>⌁</span><strong>{t.empty}</strong><p>{t.emptyHint}</p></div>
+            : !months.length ? <div className="empty-state"><span>⌁</span>
+              {summary.records ? <><strong>{t.empty}</strong><p>{t.emptyHint}</p></> : <>
+                <strong>{language === 'zh' ? '你的收藏从这里开始' : 'Start your collection'}</strong>
+                <button className="primary-button" onClick={() => setDraft(draftFrom())}>＋ {language === 'zh' ? '添加第一条记录' : 'Add your first record'}</button>
+              </>}
+            </div>
             : <>
               <MonthNav months={months} language={language} />
               <section className="timeline-list" id="timeline-months">

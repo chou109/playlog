@@ -6,9 +6,10 @@
   "scripts": {
     "dev": "concurrently -k \"vite\" \"npm run server\"",
     "server": "tsx server/index.js",
+    "setup": "node server/ownerSetup.js",
     "build": "tsc -b && vite build",
     "lint": "oxlint",
-    "test": "node --import tsx --test server/records.test.js server/gameCovers.test.js server/consoleCovers.test.js server/coverFiles.test.js server/preferences.test.js server/productCovers.test.js tests/timelinePosition.test.js tests/coverImport.test.js",
+    "test": "node --import tsx --test server/records.test.js server/gameCovers.test.js server/consoleCovers.test.js server/coverFiles.test.js server/preferences.test.js server/productCovers.test.js tests/timelinePosition.test.js tests/coverImport.test.js tests/accounts.test.js",
     "preview": "vite preview",
     "start": "tsx server/index.js"
   },
@@ -16,6 +17,7 @@
     "better-sqlite3": "^13.2.0",
     "express": "^5.3.0",
     "image-size": "~2.1.0",
+    "ipaddr.js": "^1.9.1",
     "multer": "^2.5.0",
     "node-html-parser": "^9.0.23",
     "react": "^19.3.1",

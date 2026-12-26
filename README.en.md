@@ -13,7 +13,7 @@ A personal timeline for game spending. Playlog keeps games, consoles, peripheral
 
 Playlog is a maintainable personal library for purchases and playthroughs. The frontend uses React and Vite. The backend uses Node.js, Express and SQLite. User actions are persisted through an API rather than a static in-memory list, so create, read, update, delete and play-status changes survive page refreshes.
 
-The default deployment is a local single-user setup without accounts. Playlog stores images under `server/uploads` and saves records and display preferences in `server/data/playlog.db`. Git ignores both runtime directories.
+Each account has a private library, photos, categories, preferences and totals. The administrator can disable and reactivate members. Git ignores both runtime directories, `server/data` and `server/uploads`.
 
 ## Capabilities
 
@@ -29,7 +29,7 @@ The default deployment is a local single-user setup without accounts. Playlog st
 | CRUD | Create, read, update and delete through a REST API |
 | Filters | Search by title, source or description, plus category and play-status filters |
 | Theme shop | Open the shop in the top bar and select a theme to apply and save it immediately. Choose **Compare** for side-by-side desktop and phone previews |
-| Preferences | Landscape is the default. Devices using the same server share the theme, layout, language, category, play-status filter, collapsed months and theme comparison layout. Search terms reset on reload |
+| Preferences | Landscape is the default. Devices signed in to the same account share the theme, layout, language, category, play-status filter, collapsed months and theme comparison layout. Search terms reset on reload |
 | Localization | Simplified Chinese and English with localized dates and number formatting |
 | Persistence | SQLite for records and local file storage for uploaded images |
 
@@ -37,7 +37,7 @@ The default deployment is a local single-user setup without accounts. Playlog st
 
 ### Requirements
 
-- Node.js 20 or newer
+- Node.js 22.22 or newer
 - npm 10 or newer
 
 ### Install and run
@@ -46,6 +46,7 @@ The default deployment is a local single-user setup without accounts. Playlog st
 git clone https://github.com/chou109/playlog.git
 cd playlog
 npm install
+npm run setup
 npm run dev
 ```
 
@@ -60,10 +61,24 @@ npm start
 
 After the build, Express serves the frontend from `dist` and continues to expose the API and uploaded images.
 
+## Owner setup and upgrades
+
+1. **Before upgrading**, stop the old service and back up all of `server/data` and `server/uploads`. Keep the original project directory and service account. For a new installation, follow Quick start above.
+2. Run `npm run setup` in the project directory as the service user. Open the home page, enter the one-time code from the terminal within 15 minutes and choose an admin username and password. Rerun the command if the code expires. Keep the code private. Setup is required only once.
+3. The admin retains the original `server/data/playlog.db` and images in place. The first multi-user startup makes a database snapshot at `server/data/before-accounts.db`. It excludes images, so keep the full backup. Registration opens after setup.
+4. Open your avatar to sign out or manage members. Disabling revokes sessions and retains data. Each member has separate `server/data/<id>/playlog.db` and `server/uploads/<id>/` paths. Accounts and sessions live in `server/data/accounts.db`. The admin interface cannot browse member libraries.
+
+The server listens on `127.0.0.1:3001` by default. Set `X-Forwarded-Proto` on your HTTPS reverse proxy and forward both `/uploads/` and `/api/` to the application. Never expose runtime directories as static files. To store `data/` and `uploads/` under a custom path, set `PLAYLOG_HOME` for both the server and the setup command.
+
 ## API
+
+Requests use a session cookie. Send `X-Playlog` with the current user ID for writes and `guest` for setup, sign-in and registration.
 
 | Method | Path | Purpose |
 | --- | --- | --- |
+| `GET` | `/api/session` | Current user and setup status |
+| `POST` | `/api/auth/{setup,register,login,logout}` | Setup, registration, sign-in and sign-out |
+| `GET` / `PATCH` | `/api/users` / `/api/users/:id` | Admin only. List or toggle members |
 | `GET` | `/api/health` | Service health check |
 | `GET` | `/api/items` | List records with `search`, `category` and `played` query parameters |
 | `GET` | `/api/items/:id` | Read one record |
@@ -104,13 +119,13 @@ If one source times out or rate-limits requests, the others can still return res
 
 ### Preferences across devices
 
-Open the same Playlog server on another device to load your settings. Refresh an existing tab to pick up changes. On the first visit to the home page after an upgrade, your old browser settings fill in missing fields only. Independent installations with separate SQLite databases do not sync automatically.
+Sign in to the same account on another device to load your settings. Refresh an existing tab to pick up changes. On the admin’s first visit to the home page after an upgrade, your old browser settings fill in missing fields only. Independent installations with separate SQLite databases do not sync automatically.
 
 ## Data model
 
-The repository is seeded with the supplied game list plus separate entries for Xbox Game Pass, Nintendo Switch OLED and Nintendo Switch 2. Free claims, family-library access and XGP titles are stored with a price of `0` and a source label. Monthly totals are never read from a manually typed summary. They are recalculated from the item rows.
+Free claims, family-library access and XGP titles in the original list have a price of `0` and a source label. Monthly subtotals and totals are calculated from individual records.
 
-The initial library contains 137 entries, including 134 games, two consoles and one subscription. The backlog percentage is the share of games you have yet to play. It reads 0% if you have no games. Only games include a `played` field in API responses or appear in results filtered by play status.
+Upgrades retain the existing database. New accounts start empty. Restarting an empty library never repopulates it. The backlog percentage is the share of games you have yet to play. It reads 0% if you have no games. Only games include a `played` field in API responses or appear in results filtered by play status.
 
 Search and filters update the month list and subtotals. Total spent always covers the entire library. Jumping to a month preserves its expanded or collapsed state. The timeline keeps your place when you save an entry, replace a cover or change a game’s play status.
 
@@ -119,7 +134,9 @@ Search and filters update the month list and subtotals. Total spent always cover
 ```text
 playlog/
 ├─ server/
-│  ├─ index.js          # Express API, SQLite setup and uploads
+│  ├─ index.js          # Express entry, snapshots and account routing
+│  ├─ accounts.js       # Login, sessions and member management
+│  ├─ library.js        # Per-user SQLite and private uploads
 │  ├─ records.js        # Record conversion, filters and summary calculations
 │  ├─ coverFiles.js     # Cover storage and migration
 │  ├─ gameCovers.js     # Steam search and artwork deduplication
@@ -130,7 +147,7 @@ playlog/
 │  ├─ data/             # Runtime SQLite database
 │  └─ uploads/          # Runtime image files
 ├─ src/
-│  ├─ data/seed.ts      # Initial library seed
+│  ├─ data/seed.ts      # Legacy sample list and record types
 │  ├─ api.ts            # Frontend API client
 │  ├─ App.tsx           # Timeline, filters, details and editor
 │  ├─ timelinePosition.ts # Keep the visible row in place during updates
@@ -172,7 +189,6 @@ All three themes use original SVG illustrations and CSS graphics. On wide screen
 ## Roadmap
 
 - JSON import and export
-- Individual accounts with separate libraries and preferences
 - More detailed price types, including list price, sale price, recovery amount and subscription period
 - Annual summaries and category trend charts
 

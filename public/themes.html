@@ -62,9 +62,11 @@
   </main>
   <script type="module">
     const syncError = document.getElementById('sync-error')
+    const session = await fetch('/api/session').then(r => r.json())
+    if (!session.user) location.replace('/')
     async function preferences(layout) {
       const response = await fetch('/api/preferences', layout ? {
-        method: 'PATCH', keepalive: true, headers: { 'Content-Type': 'application/json' },
+        method: 'PATCH', keepalive: true, headers: { 'Content-Type': 'application/json', 'X-Playlog': session.user.id },
         body: JSON.stringify({ compareLayout: layout }),
       } : {})
       if (!response.ok) throw new Error('Preferences unavailable')
