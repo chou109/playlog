@@ -1,5 +1,6 @@
 import { useLayoutEffect, useRef, useState } from 'react'
 import './themes.css'
+import './motion.css'
 
 const themes = [
   { id: 'p5', zh: '绯红假面', en: 'Crimson Masquerade' },
@@ -51,6 +52,7 @@ export function ThemeShop({ language }: { language: 'zh' | 'en' }) {
       <div className="shop-content">
         <div className="shop-heading">
           <h2 id="theme-title">{shop}</h2>
+          <a href="/themes.html" target="_blank" rel="noopener">{zh ? '并排对比' : 'Compare'} ↗</a>
           <button type="button" className="icon-button" aria-label={zh ? '关闭' : 'Close'} onClick={() => dialog.current?.close()}>×</button>
         </div>
         <div className="theme-grid">

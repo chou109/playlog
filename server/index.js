@@ -1,3 +1,4 @@
+import { listItems, parseBody, summarize, toItem } from './records.js'
 import express from 'express'
 import multer from 'multer'
 import Database from 'better-sqlite3'
@@ -52,14 +53,6 @@ builtinCategories.forEach((category) => categoryInsert.run({ ...category, create
 database.prepare(`UPDATE items SET category = 'console'
   WHERE category = 'hardware' AND (source LIKE '%主机%' OR title LIKE '%Switch%')`).run()
 database.prepare("UPDATE items SET category = 'peripheral' WHERE category = 'hardware'").run()
-const toItem = (row) => ({
-  ...row,
-  price: Number(row.price),
-  played: Boolean(row.played),
-  gallery: JSON.parse(row.gallery || '[]'),
-  cover: row.cover ? `/uploads/${row.cover}` : '',
-})
-
 const insertItem = database.prepare(`INSERT INTO items (id, date, title, category, price, played, source, description, cover, gallery, created_at, updated_at)
   VALUES (@id, @date, @title, @category, @price, @played, @source, @description, @cover, @gallery, @created_at, @updated_at)`)
 
@@ -226,28 +219,13 @@ app.post('/api/cover-import', async (request, response) => {
   }
 })
 
-const parseBody = (body, current = {}) => ({
-  date: String(body.date || current.date || new Date().toISOString().slice(0, 10)),
-  title: String(body.title || current.title || '').trim(),
-  category: String(body.category || current.category || 'game'),
-  price: Math.max(0, Number(body.price ?? current.price ?? 0) || 0),
-  played: body.played === true || body.played === 'true' || body.played === '1' || (body.played === undefined && Boolean(current.played)),
-  source: String(body.source ?? current.source ?? '').trim(),
-  description: String(body.description ?? current.description ?? '').trim(),
-})
-
 const getStoredRow = (id) => database.prepare('SELECT * FROM items WHERE id = ?').get(id)
 
 app.get('/api/health', (_request, response) => response.json({ ok: true, service: 'playlog-api' }))
 
 app.get('/api/items', (request, response) => {
-  const { search = '', category = 'all', played = 'all' } = request.query
   const rows = database.prepare('SELECT * FROM items ORDER BY date DESC, created_at DESC').all()
-    .map(toItem)
-    .filter((item) => category === 'all' || item.category === category)
-    .filter((item) => played === 'all' || (played === 'played' ? item.played : !item.played))
-    .filter((item) => `${item.title} ${item.source} ${item.description}`.toLowerCase().includes(String(search).toLowerCase()))
-  response.json(rows)
+  response.json(listItems(rows, request.query))
 })
 
 app.get('/api/items/:id', (request, response) => {
@@ -301,12 +279,7 @@ app.delete('/api/items/:id', (request, response) => {
 
 app.get('/api/summary', (_request, response) => {
   const rows = database.prepare('SELECT category, price, played FROM items').all()
-  response.json({
-    total: rows.reduce((sum, row) => sum + Number(row.price), 0),
-    records: rows.length,
-    games: rows.filter((row) => row.category === 'game').length,
-    unplayed: rows.filter((row) => !row.played).length,
-  })
+  response.json(summarize(rows))
 })
 
 const distDir = path.join(rootDir, 'dist')

@@ -6,7 +6,7 @@ export type TimelineItem = {
   title: string
   category: Category
   price: number
-  played: boolean
+  played?: boolean
   source?: string
   description?: string
   cover?: string
@@ -82,12 +82,12 @@ export const seedItems: TimelineItem[] = [
   ...month('2026-08', [['女神异闻录5 皇家版', 122, '卡带'], ['影之刃零 豪华版', 283.11]]),
   ...month('2026-12', [['刺客信条：黑旗 记忆重置', 130.2]]),
   {
-    id: 'subscription-xgp', date: '2026-12-01', title: 'Xbox Game Pass', category: 'subscription', price: 13, played: false, source: '订阅',
+    id: 'subscription-xgp', date: '2026-12-01', title: 'Xbox Game Pass', category: 'subscription', price: 13, source: '订阅',
   },
   {
-    id: 'hardware-switch-oled', date: '2026-12-02', title: 'Nintendo Switch OLED', category: 'console', price: 1208, played: false, source: '主机',
+    id: 'hardware-switch-oled', date: '2026-12-02', title: 'Nintendo Switch OLED', category: 'console', price: 1208, source: '主机',
   },
   {
-    id: 'hardware-switch-2', date: '2026-12-03', title: 'Nintendo Switch 2', category: 'console', price: 3009, played: false, source: '主机',
+    id: 'hardware-switch-2', date: '2026-12-03', title: 'Nintendo Switch 2', category: 'console', price: 3009, source: '主机',
   },
 ]

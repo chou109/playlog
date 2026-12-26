@@ -1,4 +1,14 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 360">
+  <style>
+    @media (prefers-reduced-motion: no-preference) {
+      .mask { animation: swoop 6.5s ease-in-out infinite; transform-origin: 372px 169px; }
+      @keyframes swoop {
+        0%, 15%, 100% { transform: rotate(-12deg); }
+        6% { transform: rotate(-9deg) scale(1.07); }
+        67% { transform: rotate(-14deg) translateY(-7px); }
+      }
+    }
+  </style>
   <defs>
     <pattern id="dot" width="10" height="10" patternUnits="userSpaceOnUse">
       <circle cx="4" cy="4" r="2.2" fill="#17131c"/>
@@ -9,7 +19,7 @@
   <path fill="#121216" d="M0 0h200l190 169L267 0h52l86 134L472 0h19l-49 151L623 0h97v53L464 168l256-57v25l-243 49 243 28v126L479 221l152 139h-82L421 238l19 122h-47l-11-130-144 130H0v-24l347-132L0 268v-81l353-2L0 85z"/>
   <path fill="#fff9ef" d="M41 4 356 156 150 25l87 98zM487 222l206 104-132-49 60 46zm-38-58L653 6l-83 83 63-25zm-128 56L184 351l57-81-102 35z"/>
   <path fill="url(#dot)" d="M116 0h170l65 123L47 109zm409 360 38-204 157-38v242z"/>
-  <g transform="rotate(-12 372 169)">
+  <g class="mask" transform="rotate(-12 372 169)">
     <path fill="#e3202c" stroke="#111015" stroke-width="16" d="m145 64 160 37 63 52 78-59 164-15-68 119-62 58-108-12-15 36-53-43-87-13Z"/>
     <path fill="#fffbef" d="m166 78 136 55 65 43 83-61 136-21-75 95-50 32-77-8-26 44-39-39-83-16Z"/>
     <path fill="#101015" d="m205 111 105 44 34 44-84-15zm195 80 52-51 88-19-68 67z"/>

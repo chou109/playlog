@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 540">
+  <style>
+    @media (prefers-reduced-motion: no-preference) {
+      .train { animation: pass 20s linear -4s infinite; }
+      .sign { animation: neon 6s ease-in-out infinite; }
+      @keyframes pass { from { transform: translateX(-760px); } 85%, to { transform: translateX(1640px); } }
+      @keyframes neon { 0%, 78%, 100% { opacity: 1; } 86% { opacity: .38; } }
+    }
+  </style>
+  <defs>
+    <pattern id="windows" width="25" height="16" patternUnits="userSpaceOnUse">
+      <path fill="#17151c" d="M0 0h25v16H0z"/><path fill="#fff6e7" d="M4 3h15v6H4z"/>
+    </pattern>
+    <pattern id="dots" width="9" height="9" patternUnits="userSpaceOnUse">
+      <circle cx="4" cy="4" r="2.6" fill="#211e25"/>
+    </pattern>
+    <path id="star" d="M0-53 15-15 58-22 22 7 38 47 0 22-44 49-26 9-62-13-15-12Z"/>
+    <g id="block">
+      <path fill="#17151c" d="M0 0h96v270H0zM13-28h30V0H13zM18-51h5v30h-5z"/>
+      <path fill="url(#windows)" d="M5 18h83v197H5z"/>
+      <path fill="#e72437" d="m95 0 22 14v248H95z"/>
+    </g>
+    <g id="car">
+      <path fill="#17151c" d="M0-53q0-7 8-7h159q10 0 13 13l4 41H0Z"/>
+      <path fill="#fff5de" d="M7-50h22v20H7zm28 0h28v20H35zm34 0h18v20H69zm25 0h28v20H94zm34 0h17v20h-17zm24 0h18l4 20h-22Z"/>
+      <path fill="#f42436" d="M0-24h182v8H0zM13-70h44v10H13zm83 0h44v10H96z"/>
+      <path d="M12-9h28v10H12zm130 0h24v10h-24z" fill="#17151c"/>
+    </g>
+    <g id="pole" stroke="#272129" fill="none" stroke-width="7">
+      <path d="M0 0V-180M-18-161h63M-12-174h44"/>
+      <path d="m-5-145 42-18" stroke-width="3"/>
+    </g>
+  </defs>
+  <path fill="url(#dots)" d="M0 88 185 286l-56-133 333 244L0 373zm1600-48-180 185 138-38-264 186 306-62Z"/>
+  <path fill="#ed2739" d="m0 146 339 149-179-51 150 103L0 333zm1600-69-121 106 61-12-204 154 264-83Z"/>
+  <g transform="translate(90 385) rotate(-9)">
+    <use href="#block" transform="translate(-100 -219)"/>
+    <use href="#block" transform="translate(39 -113) scale(.72)"/>
+    <use href="#block" transform="translate(135 -59) scale(.55)"/>
+    <g class="sign" transform="translate(-2 -143) rotate(14)">
+      <path fill="#17151c" d="M-63-61H62V58H-63z"/>
+      <path fill="#e72033" d="M-58-56H57V53H-58z"/>
+      <use href="#star" transform="scale(.85)" fill="#fffaf0"/>
+      <use href="#star" transform="scale(.5)" fill="#19141c"/>
+    </g>
+  </g>
+  <use href="#block" transform="translate(1482 194) rotate(7)"/>
+  <use href="#block" transform="translate(1367 281) rotate(7) scale(.8)"/>
+  <path d="M1550 341V119m-48 25h95m-86-17h75m-65 11 95-81m-74 73-9-71m31 82 97-16" stroke="#1c1921" stroke-width="7" fill="none"/>
+  <path d="M1551 135Q1400 308 1160 240M1530 135Q1380 265 1205 211M1551 132Q1413 311 1299 315" fill="none" stroke="#1c1921" stroke-width="3"/>
+  <g transform="translate(0 452) rotate(-2)">
+    <path d="M0-163h1680M0-145h1680" fill="none" stroke="#231b23" stroke-width="2"/>
+    <use href="#pole" x="103"/><use href="#pole" x="403"/><use href="#pole" x="1220"/><use href="#pole" x="1520"/>
+    <g class="train"><use href="#car"/><use href="#car" x="188"/><use href="#car" x="376"/><use href="#car" x="564"/></g>
+    <path fill="#15161a" d="M-30 0h1710v24H-30zM32 20h81v142H32zm299 0h76v142h-76zm928 0h92v205h-92zm268 0h54v197h-54z"/>
+    <path fill="#ef233b" d="M0 6h1700v5H0z"/>
+  </g>
+  <path fill="#15151b" d="m0 458 304 82H0zm925 82 675-118v118Z"/>
+  <path fill="#ed2434" d="m0 512 162-7-49 12 270 23H0zm1600-52-258 80h258Z"/>
+</svg>

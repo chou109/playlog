@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 540" fill="none">
+  <style>
+    @media (prefers-reduced-motion: no-preference) {
+      .minute, .hour { transform-origin: 141px 171px; animation: time 60s linear infinite; }
+      .hour { animation-duration: 720s; }
+      .rings { animation: hover 8s ease-in-out infinite; }
+      .lights { animation: glow 5s ease-in-out alternate infinite; }
+      @keyframes time { to { transform: rotate(360deg); } }
+      @keyframes hover { 50% { transform: translateY(-13px); } }
+      @keyframes glow { from { opacity: .4; } to { opacity: 1; } }
+    }
+  </style>
+  <defs>
+    <radialGradient id="halo">
+      <stop stop-color="#63fff5" stop-opacity=".86"/><stop offset="1" stop-color="#0091ff" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="moon" x2=".4" y2="1">
+      <stop stop-color="#f0ffff"/><stop offset="1" stop-color="#3adfea"/>
+    </linearGradient>
+    <linearGradient id="tower" x2="1" y2="0">
+      <stop stop-color="#002576"/><stop offset=".48" stop-color="#0ea6d0"/><stop offset=".5" stop-color="#064a96"/><stop offset="1" stop-color="#011645"/>
+    </linearGradient>
+    <linearGradient id="pool" x2="0" y2="1">
+      <stop stop-color="#128fe9" stop-opacity=".6"/><stop offset="1" stop-color="#031b77" stop-opacity=".2"/>
+    </linearGradient>
+    <pattern id="windows" width="12" height="15" patternUnits="userSpaceOnUse">
+      <path d="M0 0h12v15H0z" fill="#01194b"/><path d="M3 2h4v7H3z" fill="#3facec" opacity=".55"/>
+    </pattern>
+    <g id="skyline">
+      <path d="M0 420V276h46v-27h13v27h13v82h35v-38h28v-22h18v22h10v38h33V244h7v-19h3v19h30v131h36v-86h53v64h46v-20h33v87Z" fill="#0869bc"/>
+      <path d="M0 420V314h31v55h14v-66h10v-7h26v72h24v-30h31v60h16v-47h31v40h8v-83h27v29h19v58h53v-70h51v50h69v45Z" fill="url(#windows)"/>
+    </g>
+    <path id="gleam" d="M0-11 2-2 8 0 2 2 0 11-2 2-8 0-2-2Z" fill="#aeffff"/>
+  </defs>
+  <circle cx="141" cy="171" r="174" fill="url(#halo)"/>
+  <circle cx="141" cy="171" r="86" fill="url(#moon)"/>
+  <path d="M69 125q46-51 92-37l-11 18-33 6-8 17-28 12Zm158 56q-9 60-72 75l24-30 12-2 5-27Z" fill="#40c4de" opacity=".46"/>
+  <g stroke="#83feff">
+    <circle cx="141" cy="171" r="111" stroke-opacity=".5"/>
+    <circle cx="141" cy="171" r="102" stroke-dasharray="1.6 9.08" stroke-width="7"/>
+    <circle cx="141" cy="171" r="102" stroke-dasharray="2.6 50.8" stroke-width="17"/>
+    <circle cx="141" cy="171" r="4" fill="#02194a"/>
+    <path class="minute" d="M141 191V66" stroke="#054284" stroke-width="2"/>
+    <path class="hour" d="m131 178 64-44" stroke="#084492" stroke-width="4"/>
+  </g>
+  <path d="M0 225q219 46 574-82M0 230q219 45 445-39M1071 297q224-10 529-166" stroke="#6cfbff" opacity=".3"/>
+  <circle cx="1480" cy="261" r="224" fill="url(#halo)"/>
+  <use href="#skyline"/><use href="#skyline" transform="translate(1600) scale(-1 1)"/>
+  <g fill="url(#tower)" stroke="#58d5fa" stroke-width="2">
+    <path d="M1409 417l19-159 21-24 5-98 18-98 19 98 6 93 28 42 18 146Z"/>
+    <path d="m1414 256 57-49 53 37-14 26-41-24-43 42zm15-79 43-41 40 34-10 23-29-17-39 26z"/>
+    <path d="M1397 417v-70l21-62 19 23 6 109m58 0 9-89 23-46 19 135"/>
+  </g>
+  <g class="rings" stroke="#72fff7" stroke-width="3">
+    <ellipse cx="1473" cy="208" rx="104" ry="19" transform="rotate(-16 1473 208)"/>
+    <ellipse cx="1473" cy="208" rx="110" ry="23" transform="rotate(-16 1473 208)" opacity=".5"/>
+    <ellipse cx="1473" cy="135" rx="56" ry="10" transform="rotate(12 1473 135)"/>
+  </g>
+  <path d="M0 417h1600v123H0Z" fill="url(#pool)"/>
+  <path d="M0 419h1600M1209 436h371m-266 13h216m-153 16h223m-182 17h112M4 438h232m-154 14h79m-109 12h175m-133 31h101m-126 14h57" stroke="#57dcfa" stroke-width="2" opacity=".5"/>
+  <g class="lights">
+    <use href="#gleam" x="48" y="74"/><use href="#gleam" x="237" y="208"/><use href="#gleam" x="104" y="264"/>
+    <use href="#gleam" x="1372" y="136"/><use href="#gleam" x="1473" y="37"/><use href="#gleam" x="1537" y="279"/>
+    <path d="M95 432h72m-57 15h73m-94 29h69m-28 13h76m-61 30h33M1432 427h91m-60 28h74m-60 21h23m-45 35h43" stroke="#8fffee" stroke-width="4"/>
+  </g>
+</svg>

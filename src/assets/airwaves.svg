@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 540">
+  <style>
+    @media (prefers-reduced-motion: no-preference) {
+      .radio { transform-origin: 1440px 112px; animation: send 4s ease-out infinite; }
+      .second { animation-delay: -2s; }
+      .clouds { animation: drift 22s ease-in-out alternate infinite; }
+      .rays { transform-origin: 126px 253px; animation: turn 50s linear infinite; }
+      @keyframes send { from { transform: scale(.25); opacity: 1; } to { transform: scale(1.25); opacity: 0; } }
+      @keyframes drift { from { transform: translateX(-50px); } to { transform: translateX(80px); } }
+      @keyframes turn { to { transform: rotate(360deg); } }
+    }
+  </style>
+  <defs>
+    <pattern id="dot" width="7" height="7" patternUnits="userSpaceOnUse">
+      <circle cx="3" cy="3" r="1.4" fill="#291c40"/>
+    </pattern>
+    <g id="house" stroke="#302037" stroke-width="3" stroke-linejoin="round">
+      <path fill="#fff9ce" d="M0 0h79v62H0z"/>
+      <path fill="#fb644a" d="m-7 0 22-22h47L86 0z"/>
+      <path fill="#355060" d="M9 11h13v16H9zm21 0h13v16H30zm23 0h16v50H53z"/>
+    </g>
+    <path id="cloud" fill="#ffeca1" stroke="#fcb04a" stroke-width="3" d="M0 0q8-23 34-18 19-45 63-12 18-7 36 11 29-6 49 19Z"/>
+    <g id="pole" stroke="#312440" fill="none" stroke-width="5">
+      <path d="M0 0v250M-22 15h54m-49 16h40M-16 47h29v29h-29z"/>
+      <path d="M-10 11V3m20 10V4m12 9V4m-3 21v-8" stroke-width="3"/>
+    </g>
+  </defs>
+  <circle class="rays" cx="126" cy="253" r="121" stroke="#ffbd16" stroke-width="55" stroke-dasharray="11 12" fill="none"/>
+  <circle cx="126" cy="253" r="105" stroke="#341d38" stroke-width="4" fill="#ffb72e"/>
+  <circle cx="126" cy="253" r="96" fill="#ff6d44"/>
+  <g class="clouds">
+    <use href="#cloud" x="176" y="217"/><use href="#cloud" x="-77" y="121"/>
+    <use href="#cloud" x="1182" y="263"/><use href="#cloud" x="1460" y="201"/>
+  </g>
+  <path d="M0 322Q122 186 305 325T731 341T1199 323T1600 252V540H0Z" fill="#62c4aa"/>
+  <path d="M0 326Q122 190 305 329T731 345T1199 327T1600 256V540H0Z" fill="url(#dot)" opacity=".34"/>
+  <path d="M0 342q162-63 249 20 177-101 311 2l650 13q231-125 390-81v244H0Z" fill="#2da6b4"/>
+  <g stroke="#341e3b" stroke-width="5" fill="none">
+    <path d="m1384 394 56-282 55 282m-95-80h80l-65-72h51l-38-63h25m27 135-65-72 38-63m-25 0 38 63-66 72 95 80m-111 0 96-80"/>
+    <path d="M1395 176h89m-102 56h114m-127 57h139M1440 112V76"/>
+    <path stroke-width="3" d="M1174 244q122 18 221-68M1102 246q160 60 281-14m114 1 103 47m-118-103q59 45 118 47"/>
+  </g>
+  <g fill="none" stroke-width="7">
+    <circle class="radio" cx="1440" cy="112" r="78" stroke="#fa503a"/>
+    <circle class="radio second" cx="1440" cy="112" r="78" stroke="#00a8a6"/>
+  </g>
+  <circle cx="1440" cy="112" r="10" fill="#fc5349" stroke="#271c36" stroke-width="4"/>
+  <use href="#house" x="3" y="339"/><use href="#house" x="152" y="360"/><use href="#house" x="78" y="374"/>
+  <use href="#house" x="235" y="395"/><use href="#house" x="1310" y="380"/><use href="#house" x="1390" y="393"/>
+  <use href="#house" x="1544" y="355"/><use href="#house" x="1470" y="373"/>
+  <use href="#pole" x="82" y="171"/><use href="#pole" x="295" y="235"/><use href="#pole" x="1551" y="188"/>
+  <path d="M0 219q33 0 80-38 111 91 215 66 107 55 226 33M0 250q35-6 81-49 113 97 212 64m1193-88q34 21 69 24l45 14" fill="none" stroke="#34273e" stroke-width="3"/>
+  <path d="M0 401q241 23 688 12t912-6v133H0Z" fill="#ffbd19"/>
+  <path fill="none" stroke="#251831" stroke-width="5" d="M0 401q241 23 688 12t912-6"/>
+  <path d="M0 477Q275 377 629 499T1347 479T1600 462" fill="none" stroke="#ff8133" stroke-width="60"/>
+  <path d="M0 477Q275 377 629 499T1347 479T1600 462" fill="none" stroke="#f84a62" stroke-width="20"/>
+  <path d="M0 508Q275 408 629 530T1347 510T1600 493" fill="none" stroke="#fff7bb" stroke-width="13"/>
+</svg>

@@ -1,4 +1,12 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 360" fill="none">
+  <style>
+    @media (prefers-reduced-motion: no-preference) {
+      .sweep { animation: scan 4.5s linear infinite; }
+      .antenna { animation: light 3s ease-in-out infinite; }
+      @keyframes scan { 0% { transform: translateY(-30px); } 65%, 100% { transform: translateY(160px); } }
+      @keyframes light { 50% { fill: #fff9bd; } }
+    }
+  </style>
   <defs>
     <pattern id="dots" width="8" height="8" patternUnits="userSpaceOnUse">
       <circle cx="3" cy="3" r="1.5" fill="#261924"/>
@@ -28,7 +36,7 @@
   </g>
   <g transform="translate(245 113) rotate(-8 166 100)" stroke="#1c1820" stroke-linejoin="round">
     <path d="M132 0 89-67m43 67 90-77" stroke-width="6"/>
-    <g stroke-width="5" fill="#ff435f"><circle cx="89" cy="-67" r="7"/><circle cx="222" cy="-77" r="7"/></g>
+    <g class="antenna" stroke-width="5" fill="#ff435f"><circle cx="89" cy="-67" r="7"/><circle cx="222" cy="-77" r="7"/></g>
     <path d="M35 186 20 220h23l28-32m194-1 27 35h24l-14-33" fill="#211c22" stroke-width="4"/>
     <rect x="9" y="11" width="334" height="198" rx="32" fill="#191821" stroke-width="6"/>
     <rect width="331" height="195" rx="30" fill="#fffbee" stroke-width="7"/>
@@ -49,6 +57,7 @@
         <circle cx="110" cy="78" r="46" stroke="#ffda14" stroke-width="3"/>
         <path d="M96 52 137 77 96 102Z" fill="#ffdc11" stroke="#fff9df" stroke-width="5" stroke-linejoin="round"/>
         <path d="M-12 72 90 0H51L-13 37Zm-1 31L123 0h-12L-13 93Z" fill="white" opacity=".42"/>
+        <path class="sweep" d="M0 0h230v19H0zM0 22h230v3H0z" fill="white" opacity=".24"/>
       </g>
       <use href="#screen" stroke-width="8"/>
     </g>

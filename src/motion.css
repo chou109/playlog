@@ -1,0 +1,208 @@
+.ambient { position: fixed; inset: 0; overflow: hidden; pointer-events: none; }
+.ambient::before {
+  content: ''; position: absolute; inset: 0;
+  background: var(--scene) center bottom / max(100%, 850px) auto no-repeat;
+  mask-image: linear-gradient(90deg, black max(0%, 50% - 525px), #0002 max(14%, 50% - 365px), #0002 min(86%, 50% + 365px), black min(100%, 50% + 525px));
+}
+[data-theme="p5"] .ambient::before { --scene: url('./assets/last-train.svg'); opacity: .58; }
+[data-theme="p3"] .ambient::before { --scene: url('./assets/blue-hour.svg'); opacity: .78; }
+[data-theme="p4"] .ambient::before { --scene: url('./assets/airwaves.svg'); opacity: .65; }
+.click-pulse { display: none; pointer-events: none; }
+@media (max-width: 940px) {
+  .ambient { opacity: .46; }
+  .ambient::before { background-position: left bottom; mask-image: linear-gradient(90deg, #0008, #0003 40%, #0003 65%, #0008); }
+  .ambient i:nth-child(3) { right: 1%; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Keep moving decoration behind the library and outside the reading column. */
+  .ambient i { position: absolute; width: min(18vw, 290px); aspect-ratio: 1; left: -6%; top: 62%; }
+  .ambient i:nth-child(2) { left: auto; right: -5%; top: 23%; width: min(14vw, 224px); --delay: -5s; }
+  .ambient i:nth-child(3) { left: auto; right: 9%; top: 84%; width: min(6vw, 94px); --delay: -2s; }
+  .click-pulse {
+    display: block; position: fixed; z-index: 25; translate: -50% -50%; opacity: 0;
+    width: 64px; aspect-ratio: 1;
+  }
+  @media (max-width: 940px) {
+    .click-pulse { width: 48px; }
+  }
+
+  .hero-art, .hero-title { transition: translate .42s ease-out; }
+  .hero-art { translate: calc(var(--look-x, 0) * 12px) calc(var(--look-y, 0) * 7px); }
+  .hero-title { translate: calc(var(--look-x, 0) * -5px) calc(var(--look-y, 0) * -3px); }
+  .theme-trigger svg, .search-field svg, .month-marker::before, .toolbar-actions svg { transition: transform .24s ease-out; }
+  .theme-trigger:is(:hover, :focus-visible) svg { transform: rotate(-30deg) scale(1.15); }
+  .search-field:focus-within svg { transform: scale(1.18) rotate(-15deg); color: var(--accent-text); }
+  .toolbar .primary-button:is(:hover, :focus-visible) svg { transform: rotate(90deg); }
+  .month-preview { animation: peek .15s ease-out; }
+  .theme-option { transition: translate .18s ease-out; }
+  .theme-option:is(:hover, :focus-visible) { translate: 0 -4px; }
+  .theme-option .theme-action span { transition: transform .18s; }
+  .theme-option:is(:hover, :focus-visible) .theme-action span { transform: translateX(4px); }
+  .month-heading:focus .month-summary, .cover-large, .drawer-top .eyebrow, .theme-preview strong,
+  .theme-shop[open] .theme-art, .played-toggle.checked span { animation: var(--entrance) .32s ease-out; }
+  .played-toggle span { display: inline-block; }
+  .theme-art { position: relative; overflow: hidden; }
+  .metric-card strong { transition: scale .24s; transform-origin: left; }
+  .metric-card:hover strong { scale: 1.045; }
+
+  /* Animate artwork on entry. Buttons, prices and scroll anchors stay in place. */
+  @supports (animation-timeline: view()) {
+    .timeline-card .cover {
+      animation: var(--arrival) linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 86%;
+    }
+  }
+
+  @keyframes peek { from { opacity: .55; translate: 12px; } }
+  @keyframes revolve { to { rotate: 1turn; } }
+
+  /* P5: stencilled stars and short, staggered paper cuts. */
+  [data-theme="p5"] {
+    --entrance: paper-cut;
+    --arrival: deal;
+    --star: polygon(39% 0, 59% 32%, 100% 27%, 72% 57%, 91% 94%, 50% 72%, 16% 100%, 25% 62%, 0 41%, 33% 36%);
+    .app-shell::after { position: fixed; }
+    .ambient i {
+      opacity: .14; filter: drop-shadow(10px 7px var(--accent));
+      animation: paper-drift 9s var(--delay, 0s) ease-in-out infinite;
+    }
+    .ambient i::before, .ambient i::after { content: ''; position: absolute; inset: 0; clip-path: var(--star); background: var(--bar); }
+    .ambient i::after { inset: 13%; background: radial-gradient(#17171b 1.5px, transparent 2px) 0 0 / 8px 8px, #fffbf6; }
+    .ambient i:nth-child(2) { rotate: 35deg; animation-direction: reverse; }
+    .ambient i:nth-child(3)::before { background: var(--accent); }
+    .click-pulse::before, .click-pulse::after {
+      content: ''; position: absolute; inset: -16%; rotate: -18deg; clip-path: var(--star);
+      background: var(--bar); mask: radial-gradient(transparent 32%, black 33%);
+    }
+    .click-pulse::after { inset: -5%; background: #ffdc32; }
+    .hero-art { scale: 1.06; animation: paper-cut .3s ease-out; }
+    h1 span { animation: stamp .28s cubic-bezier(.2,.8,.25,1.2) backwards; }
+    h1 span:nth-child(2n) { animation-delay: .08s; }
+    h1 span:nth-child(3n) { animation-delay: .16s; }
+    h1::after { animation: flick 4.6s ease-in-out infinite; }
+    .month-heading:is(:hover, :focus-visible) .month-marker { animation: stamp .26s ease-out; }
+    .timeline-card:is(:hover, :focus-visible) {
+      .cover-stage::after { animation: stamp .21s ease-out; }
+      .record-price { animation: paper-cut .25s ease-out; }
+    }
+    .primary-button:active { transform: rotate(-3deg) scale(.95); }
+  }
+  [data-theme="p5"] .hero-art::after, [data-style="p5"]:is(:hover, :focus-visible) .theme-art::after {
+    content: ''; position: absolute; inset: 0;
+    background: linear-gradient(115deg, transparent 41%, #fff9 41% 45%, transparent 45% 47%, #fffd 47% 48%, transparent 48%);
+    animation: slash 6.5s ease-out infinite;
+  }
+  @keyframes paper-drift {
+    0%, 100% { transform: rotate(-12deg) translateY(4%); }
+    48% { transform: rotate(3deg) translateY(-13%); }
+    52% { transform: rotate(9deg) translateY(-16%); }
+  }
+  @keyframes paper-cut { from { translate: 6% -3%; scale: 1.15; opacity: .45; } 70% { scale: .97; } }
+  @keyframes deal { from { rotate: -7deg; scale: .88; opacity: .68; } 75% { rotate: 1.5deg; scale: 1.02; } }
+  @keyframes stamp { from { scale: 1.75; rotate: -20deg; opacity: 0; } }
+  @keyframes flick { 0%, 88%, 100% { rotate: 0deg; } 92% { rotate: -18deg; scale: 1.18; } 96% { rotate: 14deg; } }
+  @keyframes slash { 0% { transform: translateX(-85%); } 12%, 100% { transform: translateX(85%); } }
+
+  /* P3: layers of light and air travel at different speeds. */
+  [data-theme="p3"] {
+    --entrance: surface;
+    --arrival: surface;
+    .app-shell::before { inset: -10%; animation: light-rays 12s ease-in-out alternate infinite; }
+    .app-shell::after { animation: sonar 9s ease-in-out alternate infinite; }
+    .ambient i {
+      width: clamp(18px, 3.1vw, 58px); top: 96%; left: 9%;
+      animation: rise 15s linear -6s infinite;
+    }
+    .ambient i:nth-child(2) { left: auto; right: 6%; width: clamp(11px, 2vw, 36px); animation-delay: -11s; animation-duration: 12s; }
+    .ambient i:nth-child(3) { left: auto; right: 15%; width: clamp(8px, 1vw, 19px); animation-delay: -2s; animation-duration: 9s; }
+    .ambient i, .ambient i::before, .ambient i::after {
+      border-radius: 50%; border: 1px solid #a1faff99; box-shadow: inset -2px -4px 9px #49d9ff55;
+      background: radial-gradient(circle at 24% 26%, #fff 0 3%, transparent 8%), radial-gradient(circle at 64% 73%, #75f4ff77, transparent 29%);
+    }
+    .ambient i::before, .ambient i::after { content: ''; position: absolute; width: 35%; aspect-ratio: 1; top: -130%; left: 100%; }
+    .ambient i::after { width: 52%; top: 210%; left: -60%; }
+    .click-pulse, .click-pulse::before {
+      border-radius: 50%; border: 2px solid #caffff; box-shadow: 0 0 10px #30ecff, inset 0 0 8px #30ecff;
+    }
+    .click-pulse::before { content: ''; position: absolute; inset: 22%; }
+    .hero-art { scale: 1.05; }
+    .hero-art::before { animation: bubbles 9s linear infinite; }
+    .hero-title { animation: surface .45s ease-out; }
+    h1::after { transform-origin: left; animation: playhead .7s ease-out; }
+    .month-marker { transition: box-shadow .25s; }
+    .month-heading:is(:hover, :focus-visible) .month-marker { box-shadow: 0 0 0 6px #69fcff38, 0 0 0 14px #69fcff19; }
+    .month-heading:is(:hover, :focus) .month-marker::after {
+      content: ''; position: absolute; inset: 0; border-radius: 50%; border: 1px solid var(--accent);
+      animation: wave 1.1s ease-out;
+    }
+    .timeline-card:is(:hover, :focus-visible) .record-price { animation: surface .34s ease-out; }
+  }
+  [data-theme="p3"] .timeline-card:is(:hover, :focus-visible) .cover::after,
+  [data-style="p3"]:is(:hover, :focus-visible) .theme-art::after {
+    content: ''; position: absolute; inset: 0;
+    background: linear-gradient(120deg, transparent 27%, #94fbffa8 47%, #ccffffe0 48%, transparent 52%);
+    animation: slash 5s ease-out both;
+  }
+  @keyframes light-rays { from { translate: -5%; opacity: .55; } to { translate: 5%; opacity: 1; } }
+  @keyframes sonar { from { scale: .86; opacity: .42; } to { scale: 1.12; } }
+  @keyframes rise {
+    0% { transform: translate(0, 9vh); opacity: 0; }
+    26% { transform: translate(3vw, -19vh); opacity: .66; }
+    64% { transform: translate(-2vw, -60vh); opacity: .38; }
+    100% { transform: translate(2vw, -99vh); opacity: 0; }
+  }
+  @keyframes bubbles { from { transform: translateY(20%); opacity: 0; } 25%, 70% { opacity: 1; } to { transform: translateY(-18%); opacity: 0; } }
+  @keyframes surface { from { translate: 0 14px; opacity: .5; } }
+  @keyframes playhead { from { scale: 0 1; } }
+  @keyframes wave { from { scale: 1; opacity: .9; } to { scale: 2.1; opacity: 0; } }
+
+  /* P4: spinning tuner dials, a TV warming up and a soft CRT sweep. */
+  [data-theme="p4"] {
+    --entrance: tune-in;
+    --arrival: signal;
+    --dial-colors: conic-gradient(#ff456d 22%, #ff891d 22% 39%, #ffcd12 39% 60%, #19bfb7 60% 82%, #308deb 82%);
+    .ambient i, .click-pulse {
+      border-radius: 50%;
+      background: repeating-conic-gradient(transparent 0 17deg, #211a26 17deg 19deg), var(--dial-colors);
+      mask: radial-gradient(closest-side, transparent 60%, black 61% 65%, transparent 66% 77%, black 78% 96%, transparent 97%);
+    }
+    .ambient i { opacity: .26; animation: revolve 36s var(--delay, 0s) linear infinite; }
+    .ambient i:nth-child(2) { animation-duration: 26s; animation-direction: reverse; }
+    .ambient i:nth-child(3) { animation-duration: 16s; }
+    .metrics-grid { animation: tune-in .36s ease-out; }
+    .hero-title h1::after { display: inline-block; animation: twinkle 3.2s infinite; }
+    .month-heading:is(:hover, :focus-visible) .month-marker { animation: channel .42s ease-out; }
+    .timeline-card:is(:hover, :focus-visible) .record-price { animation: channel .36s ease-out; }
+    @media (min-width: 901px) {
+      .hero-art::before {
+        content: ''; position: absolute; inset: 8%; border-radius: 50%;
+        background: conic-gradient(#211a26 13%, transparent 13% 33%, #ff6845 33% 57%, transparent 57% 67%, #211a26 67% 68%, transparent 68% 70%, #211a26 70% 72%, transparent 72%);
+        mask: radial-gradient(closest-side, transparent 96%, #000 97% 99%, transparent);
+        animation: revolve 18s linear infinite;
+      }
+      .metrics-grid::before {
+        background-image: linear-gradient(transparent 30%, #ffc34344 65%, #fafcea55 66%, transparent 70%), repeating-linear-gradient(transparent 0 3px, #33304e08 3px 4px);
+        background-repeat: no-repeat, repeat;
+        animation: broadcast 7s linear infinite;
+      }
+    }
+  }
+  [data-theme="p4"] .timeline-card:is(:hover, :focus-visible) .cover::after,
+  [data-style="p4"]:is(:hover, :focus-visible) .theme-art::after {
+    content: ''; position: absolute; inset: 0; background: var(--bands, linear-gradient(#fa4566, #ffef45, #41dacc));
+    opacity: .46; animation: scan .4s linear both;
+  }
+  @keyframes twinkle { 15%, 50% { scale: 1; rotate: 0deg; } 30% { scale: 1.22; rotate: 24deg; } }
+  @keyframes tune-in { from { clip-path: inset(49% 8% round 16px); } to { clip-path: inset(-10% -10% round 16px); } }
+  @keyframes signal { from { scale: 1 .72; opacity: .66; } 75% { scale: 1 1.04; } }
+  @keyframes channel { 25% { rotate: -14deg; } 60% { rotate: 9deg; scale: 1.08; } }
+  @keyframes broadcast { from { background-position: 0 -200px, 0 0; } 55%, to { background-position: 0 320px, 0 0; } }
+  @keyframes scan { from { transform: translateY(-60%) scaleY(.18); } to { transform: translateY(60%) scaleY(.18); } }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .timeline-card, .month-nav button::before, .primary-button, .secondary-button, .danger-button { transition: none; }
+  .month-group:is(.left, .right) .record-row.timeline-card:hover { transform: none; }
+}

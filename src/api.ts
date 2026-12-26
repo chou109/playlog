@@ -6,7 +6,7 @@ export type ItemInput = {
   title: string
   category: Category
   price: number
-  played: boolean
+  played?: boolean
   source: string
   description: string
   cover?: string
@@ -64,6 +64,7 @@ export const importCover = (url: string) => requestJson<{ path: string }>('/api/
 export const saveItem = (item: ItemInput) => {
   const form = new FormData()
   Object.entries(item).forEach(([key, value]) => {
+    if (key === 'played' && item.category !== 'game') return
     if (['id', 'cover', 'gallery', 'coverPath', 'coverFile', 'galleryFiles'].includes(key) || value === undefined || value === null) return
     form.append(key, String(value))
   })

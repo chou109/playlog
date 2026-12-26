@@ -24,11 +24,11 @@ The default deployment is a local single-user setup without accounts. Images are
 | Pricing | Live totals from item prices, with notes for free claims, family libraries, XGP and resale recovery |
 | Categories | Games, consoles, peripherals and subscriptions, with custom types available in the editor |
 | Covers | Portrait or landscape display, Steam search for games, Openverse search for other types, plus URL import and local upload |
-| Play status | Played and unplayed filters, with a toggle in the detail drawer |
-| Details | Cover, description, multiple gallery images, source and price |
+| Play status | Unplayed game covers appear dimmer on the timeline. Only games have a play status. Selecting another category clears and hides the play-status filter |
+| Details | Select a cover or title to see its category, date, description, gallery, source and price. Mark games as played in the details dialog and preview local uploads in the editor |
 | CRUD | Create, read, update and delete through a REST API |
 | Filters | Search by title, source or description, plus category and play-status filters |
-| Theme shop | Open **Theme shop** in the upper right to preview a theme across the page. Use the arrows to compare themes, then choose **Apply theme** to save your choice in this browser |
+| Theme shop | Open **Theme shop → Compare** to see desktop or phone layouts side by side. Select a theme to try it, then choose **Apply theme** to save it in this browser |
 | Localization | Simplified Chinese and English with localized dates and number formatting |
 | Persistence | SQLite for records and local file storage for uploaded images |
 
@@ -83,7 +83,7 @@ Game cover search uses the Steam Store API by default. If `STEAMGRIDDB_API_KEY` 
 
 The repository is seeded with the supplied game list plus separate entries for Xbox Game Pass, Nintendo Switch OLED and Nintendo Switch 2. Free claims, family-library access and XGP titles are stored with a price of `0` and a source label. Monthly totals are never read from a manually typed summary. They are recalculated from the item rows.
 
-When a source list contains a mismatch between a handwritten total and its item prices, the application intentionally follows the item prices. The bundled seed currently contains 137 records on first initialization.
+The initial library contains 137 entries, including 134 games, two consoles and one subscription. The backlog percentage is the share of games you have yet to play. It reads 0% if you have no games. Only games include a `played` field in API responses or appear in results filtered by play status.
 
 Search and filters update the month list and subtotals. Total spent always covers the entire library. Jumping to a month preserves its expanded or collapsed state.
 
@@ -93,13 +93,21 @@ Search and filters update the month list and subtotals. Total spent always cover
 playlog/
 ├─ server/
 │  ├─ index.js          # Express API, SQLite setup and uploads
+│  ├─ records.js        # Record conversion, filters and summary calculations
 │  ├─ data/             # Runtime SQLite database
 │  └─ uploads/          # Runtime image files
 ├─ src/
 │  ├─ data/seed.ts      # Initial library seed
 │  ├─ api.ts            # Frontend API client
 │  ├─ App.tsx           # Timeline, filters, details and editor
+│  ├─ RecordDialog.tsx  # Record dialogs and local image previews
+│  ├─ ThemeShop.tsx     # Preview and apply themes
+│  ├─ assets/           # Original artwork and animated scenes
+│  ├─ themes.css        # Theme layouts
+│  ├─ panels.css        # Form fields, dropdowns and dialogs
+│  ├─ motion.css        # Backgrounds, timeline and interaction effects
 │  └─ App.css           # Visual system and responsive layout
+├─ public/themes.html   # Live desktop and phone comparisons
 ├─ README.md
 ├─ README.en.md
 └─ vite.config.ts
@@ -112,6 +120,7 @@ npm run dev       # Start frontend and API together
 npm run server    # Start the API only
 npm run build     # Type-check and build the frontend
 npm run lint      # Run oxlint
+npm test          # Check play status, filters and totals
 npm start         # Start the built application
 ```
 
@@ -119,9 +128,10 @@ npm start         # Start the built application
 
 | Persona 5 · Crimson Masquerade (default) | Persona 3 · Midnight Blue | Persona 4 · Golden Channel |
 | :---: | :---: | :---: |
-| ![Red and black mask](src/assets/crimson.svg) | ![Moonlit city on the water](src/assets/midnight.svg) | ![Retro television and color bars](src/assets/golden.svg) |
+| ![Red and black mask](src/assets/crimson.svg) | ![A music player and earbuds in moonlit water](src/assets/midnight.svg) | ![Retro television and color bars](src/assets/golden.svg) |
+| A train crosses a red and black skyline. Cutout letters land in sequence and clicks leave a star stamp | Earbuds and a music player drift under a moonlit clock. Clicks send ripples through the water | Spending appears on a retro TV while a tower broadcasts waves of color across a small town |
 
-All three themes use original SVG illustrations and CSS graphics. On wide screens, each summary card shows a large figure below its label. Compact cards keep all three figures visible on smaller screens and leave more room for the timeline. Select a cover or title to view and edit the entry without leaving the page.
+All three themes use original SVG illustrations and CSS graphics. On wide screens, each summary card shows a large figure below its label. Compact cards keep all three figures visible on smaller screens and leave more room for the timeline. Enable reduced motion in your operating system to stop looping backgrounds, pointer parallax and click effects.
 
 ## Roadmap
 
