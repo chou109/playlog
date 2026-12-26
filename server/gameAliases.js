@@ -1,5 +1,33 @@
-// Steam titles that differ from common Chinese names, abbreviations or bundle labels.
+// Canonical catalogue title first, then common localized names and abbreviations.
+export const consoleAliases = {
+  switch: [
+    ["Luigi's Mansion 3", '路易吉鬼屋3', '路易吉洋楼3', '路易吉洋樓3', '路易基鬼屋3', '路易吉的鬼屋3'],
+    ['The Legend of Zelda: Breath of the Wild', '塞尔达传说：旷野之息', '塞尔达传说：荒野之息', '塞尔达旷野之息', '旷野之息', '荒野之息', 'BOTW'],
+    ['The Legend of Zelda: Tears of the Kingdom', '塞尔达传说：王国之泪', '塞尔达王国之泪', '王国之泪', 'TOTK'],
+    ['Super Mario Odyssey', '超级马里奥：奥德赛', '超级马力欧奥德赛', '马里奥奥德赛'],
+    ['Super Mario Bros. Wonder', '超级马力欧兄弟 惊奇', '超级马里奥兄弟 惊奇', '马里奥惊奇'],
+    ['Unicorn Overlord', '圣兽之王'],
+    ['Mario Kart 8 Deluxe', '马力欧卡丁车8 豪华版', '马里奥赛车8豪华版', '马车8', '马车8豪华版'],
+    ['Animal Crossing: New Horizons', '集合啦！动物森友会', '动物森友会', '动森'],
+    ['Super Smash Bros. Ultimate', '任天堂明星大乱斗 特别版', '任天堂明星大乱斗'],
+    ['Pokémon Legends: Arceus', '宝可梦传说 阿尔宙斯', '宝可梦阿尔宙斯', 'Pokemon Legends Arceus'],
+    ['Splatoon 3', '斯普拉遁3', '喷射战士3'],
+    ['Kirby and the Forgotten Land', '星之卡比 探索发现'],
+    ['Xenoblade Chronicles 3', '异度神剑3', '异度之刃3'],
+  ],
+  playstation: [
+    ['Bloodborne', '血源诅咒', '血源'],
+    ["Demon's Souls", '恶魔之魂'],
+    ['Astro Bot', '宇宙机器人'],
+  ],
+  xbox: [
+    ['Halo 5: Guardians', '光环5：守护者', '光环5', '光晕5'],
+    ['Gears of War 2', '战争机器2'],
+  ],
+}
+
 export const gameAliases = [
+  ...Object.values(consoleAliases).flat(),
   ['Phantom Blade Zero', '影之刃零', '影之刃0'],
   ["Assassin's Creed Shadows", '刺客信条：影', '刺客教条：暗影者'],
   ["Assassin's Creed Black Flag Resynced", '刺客信条：黑旗 记忆重置'],

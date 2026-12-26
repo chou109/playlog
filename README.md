@@ -13,7 +13,7 @@
 
 游迹册是一套可以长期维护的个人收藏记录工具。前端使用 React 和 Vite，后端使用 Node.js、Express 与 SQLite。页面不依赖静态数组来保存操作结果，新增、查询、编辑、状态切换和删除都会通过 API 写入数据库。
 
-项目默认以本地单用户模式运行，不包含账号系统。图片存储在 `server/uploads`，记录存储在 `server/data/playlog.db`。这两个目录不会被提交到 Git 仓库。
+项目默认以本地单用户模式运行，不包含账号系统。图片存储在 `server/uploads`，记录和显示偏好存储在 `server/data/playlog.db`。这两个目录不会被提交到 Git 仓库。
 
 ## 核心能力
 
@@ -29,7 +29,7 @@
 | CRUD | 新增、查询、编辑、删除，包含 REST API |
 | 筛选 | 名称、来源、简介搜索，分类筛选，玩没玩过筛选 |
 | 主题商店 | 从顶部进入，点击主题卡片立即应用并记住选择。「并排对比」可查看宽屏和手机效果 |
-| 显示偏好 | 首次使用默认横版。当前浏览器会记住主题、横竖版、语言、分类、游玩筛选和月份折叠状态，搜索词仅在本次浏览中生效 |
+| 显示偏好 | 默认横版。同一服务下的设备共享主题、横竖版、语言、分类、游玩筛选、折叠月份和主题对比版式。搜索词只在当前页面生效 |
 | 本地化 | 简体中文与英文界面，日期和数字会跟随语言格式化 |
 | 数据持久化 | SQLite 保存记录，本地文件夹保存上传图片 |
 
@@ -73,7 +73,9 @@ npm start
 | `GET` | `/api/summary` | 返回累计金额、记录数、游戏数和未玩数量 |
 | `GET` | `/api/categories` | 返回四个内置类型和用户自定义类型 |
 | `POST` | `/api/categories` | 创建自定义类型 |
-| `GET` | `/api/cover-search` | 传入 `query`、`category` 和 `orientation`（`portrait` 或 `landscape`）。游戏使用 Steam，其他类型使用 Openverse |
+| `GET` | `/api/preferences` | 读取当前账本的显示偏好 |
+| `PATCH` | `/api/preferences` | 用 JSON 提交变更字段。`?initialize=true` 只补充尚未保存的字段 |
+| `GET` | `/api/cover-search` | 传入 `query`、`category` 和 `orientation`（`portrait` 或 `landscape`）。游戏可选 `platform`，其他分类使用 Openverse |
 | `POST` | `/api/cover-import` | 下载远程图片并保存到 `server/uploads` |
 
 创建和更新接口使用 `multipart/form-data`。普通字段包括 `date`、`title`、`category`、`price`、`played`、`source` 和 `description`。
@@ -86,9 +88,17 @@ npm start
 
 接口接受 `portraitCoverPath` 和 `landscapeCoverPath` 作为已导入的本地图片路径。更新时省略字段会保留原图，传空字符串会移除该图。`shareCover` 控制单图共用。
 
-游戏默认使用 Steam 搜索。游迹册会识别常见中英文别名、简称和版本后缀，例如「影之刃零 豪华版」可匹配「Phantom Blade Zero」。搜索框里的关键词可以单独修改，记录名称保持不变。未收录的游戏也可以手动输入原名、粘贴图片地址或上传本地图片。
+选择**自动匹配**，输入「路易吉鬼屋3」，游迹册会用原名「Luigi's Mansion 3」查询任天堂和 [LaunchBox 社区图库](https://gamesdb.launchbox-app.com/games/images/121964-luigis-mansion-3)。可以按来源、地区和版式选择盒装封面、海报、横幅或背景图。
 
-配置 `STEAMGRIDDB_API_KEY` 后优先使用 SteamGridDB。服务端搜索和图片导入会读取 `HTTPS_PROXY`、`HTTP_PROXY` 和 `NO_PROXY` 环境变量，更改后需重启服务。
+平台选项包括 `auto`、`switch`、`playstation`、`xbox`、`steam` 和 `launchbox`。编辑器会从来源标签识别平台，例如「卡带」会提示 Switch。来源备注只用于本地识别。未识别平台时先查 Steam，缺少精确匹配时再查社区图库和任天堂。
+
+游迹册会识别常见别名、简称和版本后缀。遇到未收录的中文名时，会尝试从 [Wikidata](https://www.wikidata.org/wiki/Help:Data_access) 匹配英文游戏名。若没有结果，可以切换平台或用游戏原名重搜，修改关键词不影响记录名称。
+
+任天堂和 LaunchBox 无需密钥。配置 `STEAMGRIDDB_API_KEY` 后，自动搜索和主机平台搜索还会合并 SteamGridDB 候选。服务端搜索和图片导入会读取 `HTTPS_PROXY`、`HTTP_PROXY` 和 `NO_PROXY` 环境变量，更改后需重启服务。
+
+### 跨设备偏好
+
+在另一台设备上打开同一个 Playlog 服务即可读取最新设置。已经打开的页面刷新后生效。升级后首次打开首页时，旧浏览器里的设置只会补齐数据库中缺少的字段。不同设备各自运行的独立 SQLite 数据库不会自动同步。
 
 ## 数据口径
 
@@ -107,6 +117,8 @@ playlog/
 │  ├─ records.js        # 记录读写转换、筛选和统计
 │  ├─ coverFiles.js     # 双封面存储和旧记录迁移
 │  ├─ gameCovers.js     # Steam 封面查询与去重
+│  ├─ consoleCovers.js  # 主机平台匹配、社区图库与多来源合并
+│  ├─ preferences.js    # SQLite 偏好校验和增量保存
 │  ├─ gameAliases.js    # 游戏原名、中文名和简称
 │  ├─ data/             # 运行时生成的 SQLite 数据库
 │  └─ uploads/          # 运行时生成的图片文件
@@ -116,7 +128,8 @@ playlog/
 │  ├─ App.tsx           # 时间轴、筛选、详情和编辑表单
 │  ├─ RecordDialog.tsx  # 记录弹窗与本地图片预览
 │  ├─ CoverEditor.tsx   # 分版式上传、搜索和共用
-│  ├─ ThemeShop.tsx     # 主题选择与记忆
+│  ├─ ThemeShop.tsx     # 主题选择
+│  ├─ usePreferences.ts # 迁移浏览器旧偏好并保存变更
 │  ├─ assets/           # 原创主题插画与动态场景
 │  ├─ themes.css        # 三套主题
 │  ├─ panels.css        # 输入框、下拉菜单与弹窗
@@ -135,7 +148,7 @@ npm run dev       # 同时启动前端和 API
 npm run server    # 只启动 API
 npm run build     # 类型检查并构建前端
 npm run lint      # 运行 oxlint
-npm test          # 验证游玩状态、分类和统计口径
+npm test          # 验证记录、统计、封面搜索与偏好迁移
 npm start         # 使用已构建的 dist 启动服务
 ```
 
@@ -151,7 +164,7 @@ npm start         # 使用已构建的 dist 启动服务
 ## 后续路线
 
 - JSON 导入与导出
-- 多用户登录和跨设备同步
+- 多用户登录，各账号独立管理账本与偏好
 - 更细的价格类型，例如原价、折后价、回血金额和订阅周期
 - 年度统计和分类趋势图
 

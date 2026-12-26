@@ -2,7 +2,8 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import type { ChangeEvent, CSSProperties, FormEvent, MouseEvent, PointerEvent } from 'react'
 import type { Category, TimelineItem } from './data/seed'
 import { addCategory, getSummary, listCategories, listItems, removeItem, saveItem } from './api'
-import type { CategoryOption, CoverOrientation, Summary } from './api'
+import type { CategoryOption, CoverOrientation, Preferences, Summary } from './api'
+import { usePreferences } from './usePreferences'
 import './App.css'
 import { ThemeShop } from './ThemeShop'
 import { FilePreview, RecordDialog } from './RecordDialog'
@@ -10,7 +11,6 @@ import { CoverEditor } from './CoverEditor'
 import type { CoverDraft } from './CoverEditor'
 
 type Language = 'zh' | 'en'
-type PlayedFilter = 'all' | 'played' | 'unplayed'
 type Draft = CoverDraft & { id?: string; date: string; title: string; category: Category; price: number; played: boolean; source: string; description: string; gallery: string[]; galleryFiles: File[] }
 
 const currentYear = new Date().getFullYear()
@@ -175,19 +175,14 @@ function showClick(event: MouseEvent<HTMLDivElement>) {
   ], { duration: 440, easing: 'ease-out' })
 }
 
-function App() {
-  const [language, setLanguage] = useState<Language>(() => localStorage.getItem('playlog-language') === 'en' ? 'en' : 'zh')
+function App({ initial }: { initial: Preferences }) {
+  const { preferences, updatePreferences, saveFailed } = usePreferences(initial)
+  const { language, theme, category, playedFilter, coverOrientation } = preferences
+  const collapsed = useMemo(() => new Set(preferences.collapsed), [preferences.collapsed])
   const [items, setItems] = useState<TimelineItem[]>([])
   const [summary, setSummary] = useState<Summary>({ total: 0, records: 0, games: 0, unplayed: 0 })
   const [categoryOptions, setCategoryOptions] = useState<CategoryOption[]>(defaultCategoryOptions)
   const [search, setSearch] = useState('')
-  const [category, setCategory] = useState(() => localStorage.getItem('playlog-category') || 'all')
-  const [playedFilter, setPlayedFilter] = useState<PlayedFilter>(() => {
-    const saved = localStorage.getItem('playlog-played')
-    return showsPlayFilter(category) && (saved === 'played' || saved === 'unplayed') ? saved : 'all'
-  })
-  const [collapsed, setCollapsed] = useState(() => new Set(localStorage.getItem('playlog-collapsed')?.split(',').filter(Boolean)))
-  const [coverOrientation, setCoverOrientation] = useState<CoverOrientation>(() => localStorage.getItem('playlog-cover-orientation') === 'portrait' ? 'portrait' : 'landscape')
   const [selected, setSelected] = useState<TimelineItem | null>(null)
   const [confirmingDelete, setConfirmingDelete] = useState(false)
   const [dialogError, setDialogError] = useState('')
@@ -207,16 +202,11 @@ function App() {
       setItems(nextItems)
       setSummary(nextSummary)
       setCategoryOptions(nextCategories)
-      if (category !== 'all' && !nextCategories.some((entry) => entry.id === category)) setCategory('all')
+      if (category !== 'all' && !nextCategories.some((entry) => entry.id === category)) void updatePreferences({ category: 'all' })
       setError(false)
     } catch { setError(true) } finally { setLoading(false) }
-  }, [search, category, playedFilter])
+  }, [search, category, playedFilter, updatePreferences])
 
-  useEffect(() => { localStorage.setItem('playlog-language', language) }, [language])
-  useEffect(() => { localStorage.setItem('playlog-cover-orientation', coverOrientation) }, [coverOrientation])
-  useEffect(() => { localStorage.setItem('playlog-category', category) }, [category])
-  useEffect(() => { localStorage.setItem('playlog-played', playedFilter) }, [playedFilter])
-  useEffect(() => { localStorage.setItem('playlog-collapsed', [...collapsed].join(',')) }, [collapsed])
   useEffect(() => { void Promise.resolve().then(load) }, [load])
 
   const months = useMemo(() => {
@@ -239,7 +229,7 @@ function App() {
       if (fold) next.add(key)
       else next.delete(key)
     }
-    setCollapsed(next)
+    void updatePreferences({ collapsed: [...next] })
   }
   const updateDraft = <K extends keyof Draft>(key: K, value: Draft[K]) => setDraft((current) => current ? { ...current, [key]: value } : current)
   const closeForm = () => {
@@ -302,8 +292,8 @@ function App() {
         <div className="topbar-brand"><div className="brand-mark"><span>PL</span><em>{t.title}</em></div></div>
         <div className="topbar-actions">
           <span className="sync-dot"><i /> {t.local}</span>
-          <ThemeShop language={language} />
-          <button className="language-switch" onClick={() => setLanguage(language === 'zh' ? 'en' : 'zh')} aria-label="Switch language"><span className={language === 'zh' ? 'selected' : ''}>中</span><span>/</span><span className={language === 'en' ? 'selected' : ''}>EN</span></button>
+          <ThemeShop language={language} theme={theme} onChange={(theme) => void updatePreferences({ theme })} />
+          <button className="language-switch" onClick={() => void updatePreferences({ language: language === 'zh' ? 'en' : 'zh' })} aria-label="Switch language"><span className={language === 'zh' ? 'selected' : ''}>中</span><span>/</span><span className={language === 'en' ? 'selected' : ''}>EN</span></button>
           <button className="avatar">Z</button>
         </div>
       </header>
@@ -342,19 +332,18 @@ function App() {
               <span className="result-count" title={`${items.length} ${t.records}`}>{items.length}<span> {t.records}</span></span>
             </label>
             <select aria-label={t.category} value={category} onChange={({ target }) => {
-              setCategory(target.value)
-              if (!showsPlayFilter(target.value)) setPlayedFilter('all')
+              void updatePreferences({ category: target.value, ...(!showsPlayFilter(target.value) && { playedFilter: 'all' }) })
             }}>
               <option value="all">{t.allCategories}</option>
               {categoryOptions.map((entry) => <option key={entry.id} value={entry.id}>{getCategoryLabel(entry.id, categoryOptions, language)}</option>)}
             </select>
-            {showsPlayFilter(category) && <select aria-label={t.allStatus} value={playedFilter} onChange={(event) => setPlayedFilter(event.target.value as PlayedFilter)}>
+            {showsPlayFilter(category) && <select aria-label={t.allStatus} value={playedFilter} onChange={(event) => void updatePreferences({ playedFilter: event.target.value as Preferences['playedFilter'] })}>
               <option value="all">{t.allStatus}</option><option value="played">{t.played}</option><option value="unplayed">{t.unplayedStatus}</option>
             </select>}
             <div className="display-mode" role="group" aria-label={t.displayMode}>
               {(['portrait', 'landscape'] as const).map((mode) => <button type="button" key={mode}
                 aria-pressed={coverOrientation === mode} title={t[mode]} aria-label={t[mode]}
-                onClick={() => { if (mode !== coverOrientation) keepReadingMonth(); setCoverOrientation(mode) }}>
+                onClick={() => { if (mode !== coverOrientation) { keepReadingMonth(); void updatePreferences({ coverOrientation: mode }) } }}>
                 <span>{t[mode]}</span>
               </button>)}
             </div>
@@ -372,6 +361,10 @@ function App() {
               </button>
             </div>
           </div>
+          {saveFailed && <div className="error-banner" role="alert">
+            {language === 'zh' ? '偏好设置未保存，请检查连接。' : 'Preferences could not be saved. Check your connection.'}
+            <button onClick={() => void updatePreferences({})}>{language === 'zh' ? '重试' : 'Retry'}</button>
+          </div>}
           {error && <div className="error-banner">{t.error}<button onClick={() => void load()}>↻</button></div>}
           {loading ? <div className="empty-state"><span>⌁</span><strong>{t.loading}</strong></div>
             : !months.length ? <div className="empty-state"><span>⌁</span><strong>{t.empty}</strong><p>{t.emptyHint}</p></div>

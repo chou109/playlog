@@ -13,7 +13,7 @@ A personal timeline for game spending. Playlog keeps games, consoles, peripheral
 
 Playlog is a maintainable personal library for purchases and playthroughs. The frontend uses React and Vite. The backend uses Node.js, Express and SQLite. User actions are persisted through an API rather than a static in-memory list, so create, read, update, delete and play-status changes survive page refreshes.
 
-The default deployment is a local single-user setup without accounts. Images are stored under `server/uploads` and records are stored in `server/data/playlog.db`. Both runtime directories are ignored by Git.
+The default deployment is a local single-user setup without accounts. Playlog stores images under `server/uploads` and saves records and display preferences in `server/data/playlog.db`. Git ignores both runtime directories.
 
 ## Capabilities
 
@@ -29,7 +29,7 @@ The default deployment is a local single-user setup without accounts. Images are
 | CRUD | Create, read, update and delete through a REST API |
 | Filters | Search by title, source or description, plus category and play-status filters |
 | Theme shop | Open the shop in the top bar and select a theme to apply and save it immediately. Choose **Compare** for side-by-side desktop and phone previews |
-| Preferences | Landscape is the initial layout. This browser remembers the theme, layout, language, category, play-status filter and collapsed months. Search terms reset on reload |
+| Preferences | Landscape is the default. Devices using the same server share the theme, layout, language, category, play-status filter, collapsed months and theme comparison layout. Search terms reset on reload |
 | Localization | Simplified Chinese and English with localized dates and number formatting |
 | Persistence | SQLite for records and local file storage for uploaded images |
 
@@ -73,7 +73,9 @@ After the build, Express serves the frontend from `dist` and continues to expose
 | `GET` | `/api/summary` | Return total spending, record count, game count and backlog count |
 | `GET` | `/api/categories` | List the four built-in types and custom types |
 | `POST` | `/api/categories` | Create a custom type |
-| `GET` | `/api/cover-search` | Pass `query`, `category` and `orientation` (`portrait` or `landscape`). Games use Steam. Other categories use Openverse |
+| `GET` | `/api/preferences` | Read the library’s display preferences |
+| `PATCH` | `/api/preferences` | Submit changed fields as JSON. Add `?initialize=true` to fill only missing fields |
+| `GET` | `/api/cover-search` | Pass `query`, `category` and `orientation` (`portrait` or `landscape`). Games accept an optional `platform`. Other categories use Openverse |
 | `POST` | `/api/cover-import` | Download a remote image into `server/uploads` |
 
 Create and update requests use `multipart/form-data`. Regular fields are `date`, `title`, `category`, `price`, `played`, `source` and `description`.
@@ -86,9 +88,17 @@ When you have one image, a checkbox lets you use it in both layouts. New covers 
 
 The API accepts local image paths in `portraitCoverPath` and `landscapeCoverPath`. Omit a field to keep its image or send an empty string to remove it. Use `shareCover` to enable or disable sharing.
 
-Game searches use Steam by default. Playlog recognizes common Chinese and English aliases, abbreviations and edition suffixes. For example, “影之刃零 豪华版” also searches for “Phantom Blade Zero”. Edit the search terms without renaming your record. If a title is missing, try the original name, paste an image URL or upload a file.
+With **Auto** selected, a search for “路易吉鬼屋3” looks up “Luigi’s Mansion 3” on Nintendo and in the [LaunchBox community gallery](https://gamesdb.launchbox-app.com/games/images/121964-luigis-mansion-3). Choose from box art, posters, banners and backgrounds. Results show the provider and region when available.
 
-Set `STEAMGRIDDB_API_KEY` to prefer SteamGridDB. Server-side searches and image imports respect `HTTPS_PROXY`, `HTTP_PROXY` and `NO_PROXY`. Restart the server after changing these variables.
+The platform selector supports `auto`, `switch`, `playstation`, `xbox`, `steam` and `launchbox`. The editor can infer a platform from the source tag, such as “卡带” for Switch. Source notes stay local. If the platform is unknown, Playlog checks Steam first and tries LaunchBox and Nintendo when there is no exact match.
+
+Playlog recognizes common aliases, abbreviations and edition suffixes. For unfamiliar Chinese titles, it tries to find the English game title through [Wikidata](https://www.wikidata.org/wiki/Help:Data_access). If nothing matches, try another platform or search for the original title. Editing the query leaves the record name unchanged.
+
+Nintendo and LaunchBox work without API keys. Set `STEAMGRIDDB_API_KEY` to include SteamGridDB in automatic and console searches. Server-side searches and image imports respect `HTTPS_PROXY`, `HTTP_PROXY` and `NO_PROXY`. Restart the server after changing these variables.
+
+### Preferences across devices
+
+Open the same Playlog server on another device to load your settings. Refresh an existing tab to pick up changes. On the first visit to the home page after an upgrade, your old browser settings fill in missing fields only. Independent installations with separate SQLite databases do not sync automatically.
 
 ## Data model
 
@@ -107,6 +117,8 @@ playlog/
 │  ├─ records.js        # Record conversion, filters and summary calculations
 │  ├─ coverFiles.js     # Cover storage and migration
 │  ├─ gameCovers.js     # Steam search and artwork deduplication
+│  ├─ consoleCovers.js  # Console matching, community galleries and combined results
+│  ├─ preferences.js    # SQLite preference validation and partial updates
 │  ├─ gameAliases.js    # Original titles, Chinese names and abbreviations
 │  ├─ data/             # Runtime SQLite database
 │  └─ uploads/          # Runtime image files
@@ -116,7 +128,8 @@ playlog/
 │  ├─ App.tsx           # Timeline, filters, details and editor
 │  ├─ RecordDialog.tsx  # Record dialogs and local image previews
 │  ├─ CoverEditor.tsx   # Cover uploads, search and sharing
-│  ├─ ThemeShop.tsx     # Theme selection and preferences
+│  ├─ ThemeShop.tsx     # Theme selection
+│  ├─ usePreferences.ts # Migrate browser settings and save changes
 │  ├─ assets/           # Original artwork and animated scenes
 │  ├─ themes.css        # Theme layouts
 │  ├─ panels.css        # Form fields, dropdowns and dialogs
@@ -135,7 +148,7 @@ npm run dev       # Start frontend and API together
 npm run server    # Start the API only
 npm run build     # Type-check and build the frontend
 npm run lint      # Run oxlint
-npm test          # Check play status, filters and totals
+npm test          # Test records, totals, cover search and preference migration
 npm start         # Start the built application
 ```
 
@@ -151,7 +164,7 @@ All three themes use original SVG illustrations and CSS graphics. On wide screen
 ## Roadmap
 
 - JSON import and export
-- Accounts and cross-device synchronization
+- Individual accounts with separate libraries and preferences
 - More detailed price types, including list price, sale price, recovery amount and subscription period
 - Annual summaries and category trend charts
 

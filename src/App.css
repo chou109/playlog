@@ -394,6 +394,7 @@ h2 { color: var(--text); font-size: clamp(28px, 4vw, 44px); line-height: 1; lett
 .cover-tabs button[aria-pressed="true"] { color: var(--on-accent); background: var(--accent); }
 .cover-tabs button:last-child { margin-left: auto; padding: 2px 8px; font-size: 19px; }
 .cover-search-head { display: flex; gap: 7px; }
+.cover-search-head select { min-width: 0; width: auto; padding: 6px 8px; color: var(--ink); background: var(--paper-strong); border: 2px solid var(--stroke); font-size: 12px; font-weight: 700; cursor: pointer; }
 .cover-search-head input { min-width: 0; flex: 1; padding: 9px; color: var(--ink); background: var(--paper-strong); border: 2px solid var(--stroke); font-size: 11px; }
 .cover-search-head .primary-button { padding: 8px 10px; font-size: 10px; }
 .cover-search-note { padding: 0; margin: 8px 0; color: var(--muted); font-size: 12px; }
@@ -476,6 +477,8 @@ h2 { color: var(--text); font-size: clamp(28px, 4vw, 44px); line-height: 1; lett
   .app-footer span { display: block; }
   .form-grid, .cover-slots { grid-template-columns: minmax(0, 1fr); }
   .cover-result-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .cover-search-head { flex-wrap: wrap; }
+  .cover-search-head select { flex-basis: 100%; }
   .span-two { grid-column: auto; }
 }
 

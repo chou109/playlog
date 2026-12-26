@@ -6,7 +6,7 @@ import { FilePreview } from './RecordDialog'
 export type CoverDraft = { portraitCover: string | File; landscapeCover: string | File; shareCover: boolean }
 type Props = {
   language: 'zh' | 'en'
-  draft: CoverDraft & { title: string; category: string }
+  draft: CoverDraft & { title: string; category: string; source: string }
   onChange: (covers: CoverDraft) => void
   onImporting: (pending: boolean) => void
 }
@@ -18,7 +18,9 @@ const copy = {
     sharePortrait: '横版也使用这张竖版封面', shareLandscape: '竖版也使用这张横版封面',
     hint: '按名称搜索游戏或图片', searching: '正在搜索…', results: '搜索结果', close: '关闭搜索',
     note: '点击封面导入当前版式，保存记录后生效。', library: '库封面', store: '商店封面', header: '横幅',
-    empty: '没有匹配的封面，试试英文名或更短的关键词。',
+    box: '盒装封面', poster: '海报', artwork: '背景图', platform: '搜索平台', auto: '自动匹配',
+    empty: '没有匹配的封面，试试切换平台或输入游戏原名。',
+    emptyImage: '未找到图片，试试其他关键词。',
     searchError: '封面服务连接失败，请检查网络或代理后重试。', importError: '图片导入失败，请检查图片地址或网络后重试。',
   },
   en: {
@@ -27,13 +29,25 @@ const copy = {
     sharePortrait: 'Use the portrait cover in landscape view too', shareLandscape: 'Use the landscape cover in portrait view too',
     hint: 'Search for a game or image by name', searching: 'Searching…', results: 'Search results', close: 'Close search',
     note: 'Select a cover for this layout. Save the record to apply it.', library: 'Library', store: 'Store', header: 'Banner',
-    empty: 'No covers found. Try the English title or fewer keywords.',
+    box: 'Box art', poster: 'Poster', artwork: 'Background', platform: 'Search platform', auto: 'Auto',
+    empty: 'No covers found. Try another platform or the original title.',
+    emptyImage: 'No images found. Try different keywords.',
     searchError: 'Could not reach the cover service. Check your connection or proxy and try again.',
     importError: 'Could not import the image. Check the URL or your connection and try again.',
   },
 }
 const modes = ['portrait', 'landscape'] as const
 const fields = { portrait: 'portraitCover', landscape: 'landscapeCover' } as const
+const platforms = { switch: 'Switch', playstation: 'PlayStation', xbox: 'Xbox', steam: 'Steam', launchbox: 'LaunchBox' }
+const regions: Record<string, string> = {
+  'North America': '北美', Europe: '欧洲', Japan: '日本', Germany: '德国', China: '中国', Australia: '澳大利亚',
+  Canada: '加拿大', World: '全球', 'The Netherlands': '荷兰', Korea: '韩国', Brazil: '巴西', France: '法国',
+}
+const platformHint = (source: string) => {
+  if (/switch|任天堂|卡带|\bns2?\b/i.test(source)) return 'switch'
+  if (/playstation|\bps[345]?\b/i.test(source)) return 'playstation'
+  if (/xbox/i.test(source)) return 'xbox'
+}
 
 export function CoverEditor({ language, draft, onChange, onImporting }: Props) {
   const t = copy[language]
@@ -41,6 +55,8 @@ export function CoverEditor({ language, draft, onChange, onImporting }: Props) {
   const [urls, setUrls] = useState({ portrait: '', landscape: '' })
   const [mode, setMode] = useState<CoverOrientation | null>(null)
   const [query, setQuery] = useState('')
+  const [platform, setPlatform] = useState('auto')
+  const hint = platformHint(draft.source)
   const [results, setResults] = useState<CoverSearchResult[] | null>(null)
   const [searching, setSearching] = useState(false)
   const [importing, setImporting] = useState<CoverOrientation | null>(null)
@@ -68,7 +84,7 @@ export function CoverEditor({ language, draft, onChange, onImporting }: Props) {
     setUrls((current) => ({ ...current, [target]: '' }))
     slots.current?.scrollIntoView({ block: 'nearest' })
   }
-  const search = async (target: CoverOrientation, term: string) => {
+  const search = async (target: CoverOrientation, term: string, selected = platform) => {
     resetSearch()
     setMode(target)
     setQuery(term)
@@ -77,7 +93,8 @@ export function CoverEditor({ language, draft, onChange, onImporting }: Props) {
     request.current = controller
     setSearching(true)
     try {
-      const covers = await searchCovers(term.trim(), draft.category, target, controller.signal)
+      const provider = selected === 'auto' && hint ? hint : selected
+      const covers = await searchCovers(term.trim(), draft.category, target, provider, controller.signal)
       if (!controller.signal.aborted) setResults(covers)
     } catch {
       if (!controller.signal.aborted) setError(t.searchError)
@@ -148,6 +165,11 @@ export function CoverEditor({ language, draft, onChange, onImporting }: Props) {
         <button type="button" aria-label={t.close} disabled={!!importing} onClick={() => { resetSearch(); setMode(null) }}>×</button>
       </div>
       <div className="cover-search-head">
+        {draft.category === 'game' && <select aria-label={t.platform} value={platform} disabled={!!importing}
+          onChange={({ target }) => { setPlatform(target.value); void search(mode, query, target.value) }}>
+          <option value="auto">{hint ? `${t.auto} · ${platforms[hint]}` : t.auto}</option>
+          {Object.entries(platforms).map(([key, name]) => <option key={key} value={key}>{name}</option>)}
+        </select>}
         <input value={query} placeholder={t.hint} aria-label={t.hint} disabled={!!importing} onChange={(event) => { resetSearch(); setQuery(event.target.value) }}
           onKeyDown={(event) => { if (event.key === 'Enter' && !event.nativeEvent.isComposing) { event.preventDefault(); void search(mode, query) } }} />
         <button type="button" className="primary-button" disabled={searching || !!importing || !query.trim()} onClick={() => void search(mode, query)}>{searching ? t.searching : t.search}</button>
@@ -158,10 +180,10 @@ export function CoverEditor({ language, draft, onChange, onImporting }: Props) {
           {results.map((result) => <button type="button" className="cover-result" key={result.id} disabled={!!importing} onClick={() => void download(mode, result.url)}>
             <img src={result.thumbnail || result.url} alt="" />
             <span>{result.title}</span>
-            <small>{result.provider}{result.variant && ` · ${t[result.variant]}`}</small>
+            <small>{[result.provider, result.variant && t[result.variant], result.region && (language === 'zh' ? regions[result.region] || result.region : result.region)].filter(Boolean).join(' · ')}</small>
           </button>)}
         </div>
-      </> : results && !error && <p className="muted-text" role="status">{t.empty}</p>}
+      </> : results && !error && <p className="muted-text" role="status">{draft.category === 'game' ? t.empty : t.emptyImage}</p>}
     </div>}
     {importing && <p className="cover-search-note" role="status">{t.importing}</p>}
     {error && <p className="cover-search-error" role="alert">{error}</p>}

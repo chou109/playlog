@@ -1,6 +1,6 @@
 import { gameAliases } from './gameAliases.js'
 
-const titleKey = (title) => title.replace(/[™®]/g, '').normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}]/gu, '')
+export const titleKey = (title) => title.replace(/[™®]/g, '').normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}]/gu, '')
 const aliases = new Map(gameAliases.flatMap((names) => names.map((name) => [titleKey(name), names.slice(0, 2)])))
 const edition = /\s*[-–—:]?\s*(?:(?:数字)?(?:豪华|黄金|标准|完全|完整|终极|究极|年度|决定)版|\b(?:digital )?(?:deluxe|gold|standard|complete|ultimate|game of the year) edition)$/i
 

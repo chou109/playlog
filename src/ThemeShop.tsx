@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState } from 'react'
+import { useLayoutEffect, useRef } from 'react'
 import './themes.css'
 import './motion.css'
 
@@ -10,12 +10,11 @@ const themes = [
 type Theme = typeof themes[number]
 const findTheme = (id: string | null) => themes.find((theme) => theme.id === id)
 
-export function ThemeShop({ language }: { language: 'zh' | 'en' }) {
+type Props = { language: 'zh' | 'en'; theme: Theme['id']; onChange: (id: Theme['id']) => void }
+export function ThemeShop({ language, theme, onChange }: Props) {
   const dialog = useRef<HTMLDialogElement>(null)
-  const [active, setActive] = useState(() => {
-    const preview = window.self !== window.top && findTheme(new URLSearchParams(location.search).get('preview'))
-    return preview || findTheme(localStorage.getItem('playlog-theme')) || themes[0]
-  })
+  const preview = window.self !== window.top && findTheme(new URLSearchParams(location.search).get('preview'))
+  const active = preview || findTheme(theme) || themes[0]
   const zh = language === 'zh'
   const shop = zh ? '主题商店' : 'Theme shop'
   const name = (theme: Theme) => `${zh ? '女神异闻录' : 'Persona'} ${theme.id.slice(1)}`
@@ -30,8 +29,7 @@ export function ThemeShop({ language }: { language: 'zh' | 'en' }) {
   }, [active])
 
   function apply(theme: Theme) {
-    localStorage.setItem('playlog-theme', theme.id)
-    setActive(theme)
+    onChange(theme.id)
     dialog.current?.close()
   }
 

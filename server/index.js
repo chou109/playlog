@@ -1,6 +1,7 @@
 import { listItems, parseBody, summarize, toItem } from './records.js'
-import { gameSearchTerms, searchSteamCovers } from './gameCovers.js'
+import { searchGameCovers } from './consoleCovers.js'
 import { migrateCovers, readCovers } from './coverFiles.js'
+import { createPreferences } from './preferences.js'
 import { EnvHttpProxyAgent, fetch } from 'undici'
 import express from 'express'
 import multer from 'multer'
@@ -81,6 +82,14 @@ const app = express()
 app.use(express.json({ limit: '4mb' }))
 app.use('/uploads', express.static(uploadDir))
 
+const preferences = createPreferences(database)
+app.get('/api/preferences', (_request, response) => response.json(preferences.get()))
+app.patch('/api/preferences', (request, response) => {
+  const saved = preferences.save(request.body, request.query.initialize === 'true')
+  if (!saved) return response.status(400).json({ message: 'Invalid preferences' })
+  return response.json(saved)
+})
+
 const coverDispatcher = new EnvHttpProxyAgent()
 const fetchCover = (url, { headers, timeout = 12000 } = {}) => fetch(url, {
   dispatcher: coverDispatcher,
@@ -92,12 +101,16 @@ const fetchJson = async (url, options = {}) => {
   if (!response.ok) throw new Error(`Remote service returned ${response.status}`)
   return response.json()
 }
+const fetchText = async (url) => {
+  const response = await fetchCover(url, { timeout: 7000 })
+  if (!response.ok) throw new Error(`Remote service returned ${response.status}`)
+  return response.text()
+}
 
 const getCoverOrientation = (width, height) => Number(width) > Number(height) ? 'landscape' : 'portrait'
 
 const searchSteamGridDb = async (query, orientation) => {
   const apiKey = process.env.STEAMGRIDDB_API_KEY
-  if (!apiKey) return []
   const searchUrl = `https://www.steamgriddb.com/api/v2/search/autocomplete/${encodeURIComponent(query)}`
   const searchResult = await fetchJson(searchUrl, { headers: { Authorization: `Bearer ${apiKey}` } })
   const game = searchResult.data?.[0]
@@ -184,10 +197,13 @@ app.get('/api/cover-search', async (request, response) => {
   if (!query) return response.json([])
   try {
     if (category === 'game') {
-      const terms = gameSearchTerms(query)
-      if (!terms.length) return response.json([])
-      const steamGridResults = await searchSteamGridDb(terms[0], orientation).catch(() => [])
-      return response.json(steamGridResults.length ? steamGridResults : await searchSteamCovers(terms, orientation, fetchJson))
+      const platform = String(request.query.platform || 'auto')
+      if (!['auto', 'switch', 'playstation', 'xbox', 'steam', 'launchbox'].includes(platform)) {
+        return response.status(400).json({ message: 'Invalid cover platform' })
+      }
+      return response.json(await searchGameCovers(query, orientation, platform, {
+        fetchJson, fetchText, searchGrid: process.env.STEAMGRIDDB_API_KEY ? searchSteamGridDb : undefined,
+      }))
     }
     return response.json(await searchOpenverseCovers(query, category, orientation))
   } catch (error) {

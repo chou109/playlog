@@ -38,6 +38,7 @@
         <small>PLAYLOG / THEME PREVIEW</small>
         <h1 data-en="Compare themes">游迹册 · 主题对比</h1>
         <p data-en="Compare layouts here. Choose a theme in the theme shop at the top of Playlog.">在这里对比效果，回到游迹册顶部的主题商店选择主题。</p>
+        <p id="sync-error" role="alert" hidden data-en="Could not sync preferences. Check your connection and try again.">偏好设置同步失败，请检查连接后重试。</p>
       </div>
       <nav>
         <button aria-pressed="true" data-en="Desktop">宽屏</button>
@@ -60,7 +61,17 @@
     </section>
   </main>
   <script type="module">
-    if (localStorage.getItem('playlog-language') === 'en') {
+    const syncError = document.getElementById('sync-error')
+    async function preferences(layout) {
+      const response = await fetch('/api/preferences', layout ? {
+        method: 'PATCH', keepalive: true, headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ compareLayout: layout }),
+      } : {})
+      if (!response.ok) throw new Error('Preferences unavailable')
+      return response.json()
+    }
+    const saved = await preferences().catch(() => { syncError.hidden = false })
+    if (saved?.language === 'en') {
       document.documentElement.lang = 'en'
       document.title = 'Playlog · Compare themes'
       document.querySelectorAll('[data-en]').forEach(node => { node.textContent = node.dataset.en })
@@ -76,12 +87,20 @@
       buttons.forEach((button, index) => button.setAttribute('aria-pressed', String(index === Number(phone))))
       fit()
     }
-    buttons.forEach((button, index) => button.onclick = () => {
-      localStorage.setItem('playlog-compare-layout', index === 1 ? 'phone' : 'desktop')
+    buttons.forEach((button, index) => button.onclick = async () => {
+      buttons.forEach(node => { node.disabled = true })
       setLayout(index === 1)
+      try {
+        await preferences(index === 1 ? 'phone' : 'desktop')
+        syncError.hidden = true
+      } catch {
+        syncError.hidden = false
+      } finally {
+        buttons.forEach(node => { node.disabled = false })
+      }
     })
     new ResizeObserver(fit).observe(main)
-    setLayout(localStorage.getItem('playlog-compare-layout') === 'phone')
+    setLayout(saved?.compareLayout === 'phone')
   </script>
 </body>
 </html>
