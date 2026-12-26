@@ -9,10 +9,10 @@ export type ItemInput = {
   played?: boolean
   source: string
   description: string
-  cover?: string
+  portraitCover?: File | string
+  landscapeCover?: File | string
+  shareCover?: boolean
   gallery?: string[]
-  coverPath?: string
-  coverFile?: File | null
   galleryFiles?: File[]
 }
 
@@ -25,6 +25,7 @@ export type CoverSearchResult = {
   url: string
   thumbnail: string
   provider: string
+  variant?: 'library' | 'store' | 'header'
   attribution?: string
 }
 
@@ -50,26 +51,29 @@ export const addCategory = (name: string) => requestJson<CategoryOption>('/api/c
   body: JSON.stringify({ name }),
 })
 
-export const searchCovers = (query: string, category: string, orientation: CoverOrientation) => {
+export const searchCovers = (query: string, category: string, orientation: CoverOrientation, signal?: AbortSignal) => {
   const params = new URLSearchParams({ query, category, orientation })
-  return requestJson<CoverSearchResult[]>(`/api/cover-search?${params}`)
+  return requestJson<CoverSearchResult[]>(`/api/cover-search?${params}`, { signal })
 }
 
-export const importCover = (url: string) => requestJson<{ path: string }>('/api/cover-import', {
+export const importCover = (url: string, signal?: AbortSignal) => requestJson<{ path: string }>('/api/cover-import', {
   method: 'POST',
+  signal,
   headers: { 'Content-Type': 'application/json' },
   body: JSON.stringify({ url }),
 })
 
 export const saveItem = (item: ItemInput) => {
   const form = new FormData()
-  Object.entries(item).forEach(([key, value]) => {
-    if (key === 'played' && item.category !== 'game') return
-    if (['id', 'cover', 'gallery', 'coverPath', 'coverFile', 'galleryFiles'].includes(key) || value === undefined || value === null) return
-    form.append(key, String(value))
-  })
-  if (item.coverPath) form.append('coverPath', item.coverPath)
-  if (item.coverFile) form.append('cover', item.coverFile)
+  for (const key of ['title', 'category', 'date', 'price', 'source', 'description', 'played', 'shareCover'] as const) {
+    if (key === 'played' && item.category !== 'game') continue
+    if (item[key] !== undefined) form.append(key, String(item[key]))
+  }
+  for (const key of ['portraitCover', 'landscapeCover'] as const) {
+    const cover = item[key]
+    if (cover instanceof File) form.append(key, cover)
+    else if (cover !== undefined) form.append(`${key}Path`, cover)
+  }
   item.galleryFiles?.forEach((file) => form.append('gallery', file))
   return requestJson<TimelineItem>(item.id ? `/api/items/${item.id}` : '/api/items', { method: item.id ? 'PUT' : 'POST', body: form })
 }

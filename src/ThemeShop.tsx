@@ -12,33 +12,28 @@ const findTheme = (id: string | null) => themes.find((theme) => theme.id === id)
 
 export function ThemeShop({ language }: { language: 'zh' | 'en' }) {
   const dialog = useRef<HTMLDialogElement>(null)
-  const [saved, setSaved] = useState(() => findTheme(localStorage.getItem('playlog-theme')) ?? themes[0])
-  const [preview, setPreview] = useState(() => findTheme(new URLSearchParams(location.search).get('preview')))
-  const active = preview ?? saved
+  const [active, setActive] = useState(() => {
+    const preview = window.self !== window.top && findTheme(new URLSearchParams(location.search).get('preview'))
+    return preview || findTheme(localStorage.getItem('playlog-theme')) || themes[0]
+  })
   const zh = language === 'zh'
   const shop = zh ? '主题商店' : 'Theme shop'
   const name = (theme: Theme) => `${zh ? '女神异闻录' : 'Persona'} ${theme.id.slice(1)}`
 
   useLayoutEffect(() => {
     document.documentElement.dataset.theme = active.id
+    const url = new URL(location.href)
+    if (window.self === window.top && url.searchParams.has('preview')) {
+      url.searchParams.delete('preview')
+      history.replaceState(history.state, '', url)
+    }
   }, [active])
 
-  function tryTheme(theme?: Theme) {
+  function apply(theme: Theme) {
+    localStorage.setItem('playlog-theme', theme.id)
+    setActive(theme)
     dialog.current?.close()
-    setPreview(theme)
-    const url = new URL(location.href)
-    if (theme) url.searchParams.set('preview', theme.id)
-    else url.searchParams.delete('preview')
-    history.replaceState(history.state, '', url)
   }
-
-  function apply() {
-    localStorage.setItem('playlog-theme', active.id)
-    setSaved(active)
-    tryTheme()
-  }
-
-  const cycle = (step: number) => tryTheme(themes[(themes.indexOf(active) + step + themes.length) % themes.length])
 
   return <>
     <button type="button" className="theme-trigger" aria-haspopup="dialog" onClick={() => dialog.current?.showModal()}>
@@ -57,14 +52,13 @@ export function ThemeShop({ language }: { language: 'zh' | 'en' }) {
         </div>
         <div className="theme-grid">
           {themes.map((theme) => (
-            <button key={theme.id} type="button" className="theme-option" data-style={theme.id} onClick={() => tryTheme(theme)}>
+            <button key={theme.id} type="button" className="theme-option" data-style={theme.id} aria-pressed={theme === active} onClick={() => apply(theme)}>
               <span className="theme-art" aria-hidden="true" />
               <span className="theme-info">
                 <strong>{name(theme)}</strong>
                 <span>{theme[language]}</span>
                 <span className="theme-action">
-                  {theme === saved && <b>✓ {zh ? '使用中' : 'Active'}</b>}
-                  <span>{zh ? '预览' : 'Preview'} →</span>
+                  {theme === active ? <b>✓ {zh ? '使用中' : 'Active'}</b> : <span>{zh ? '应用主题' : 'Apply theme'} →</span>}
                 </span>
               </span>
             </button>
@@ -72,12 +66,5 @@ export function ThemeShop({ language }: { language: 'zh' | 'en' }) {
         </div>
       </div>
     </dialog>
-    {preview && <div className="theme-preview" role="group" aria-label={zh ? '主题预览' : 'Theme preview'}>
-      <button type="button" onClick={() => cycle(-1)} aria-label={zh ? '上一个主题' : 'Previous theme'}>‹</button>
-      <strong aria-live="polite">{name(active)}</strong>
-      <button type="button" onClick={() => cycle(1)} aria-label={zh ? '下一个主题' : 'Next theme'}>›</button>
-      <button type="button" className="apply-theme" onClick={apply}>{zh ? '应用主题' : 'Apply theme'}</button>
-      <button type="button" onClick={() => tryTheme()} aria-label={zh ? '取消预览' : 'Cancel preview'}>×</button>
-    </div>}
   </>
 }

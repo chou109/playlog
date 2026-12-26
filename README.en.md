@@ -23,12 +23,13 @@ The default deployment is a local single-user setup without accounts. Images are
 | Quick navigation | Each tick on the right represents a month. Hover to preview the month, total and entry titles, then click to jump. On touchscreens, slide along the ticks to preview and release to jump |
 | Pricing | Live totals from item prices, with notes for free claims, family libraries, XGP and resale recovery |
 | Categories | Games, consoles, peripherals and subscriptions, with custom types available in the editor |
-| Covers | Portrait or landscape display, Steam search for games, Openverse search for other types, plus URL import and local upload |
+| Covers | Upload, search, import or remove portrait and landscape covers independently. With one image, you can choose to use it in both layouts |
 | Play status | Unplayed game covers appear dimmer on the timeline. Only games have a play status. Selecting another category clears and hides the play-status filter |
 | Details | Select a cover or title to see its category, date, description, gallery, source and price. Mark games as played in the details dialog and preview local uploads in the editor |
 | CRUD | Create, read, update and delete through a REST API |
 | Filters | Search by title, source or description, plus category and play-status filters |
-| Theme shop | Open **Theme shop → Compare** to see desktop or phone layouts side by side. Select a theme to try it, then choose **Apply theme** to save it in this browser |
+| Theme shop | Open the shop in the top bar and select a theme to apply and save it immediately. Choose **Compare** for side-by-side desktop and phone previews |
+| Preferences | Landscape is the initial layout. This browser remembers the theme, layout, language, category, play-status filter and collapsed months. Search terms reset on reload |
 | Localization | Simplified Chinese and English with localized dates and number formatting |
 | Persistence | SQLite for records and local file storage for uploaded images |
 
@@ -66,18 +67,28 @@ After the build, Express serves the frontend from `dist` and continues to expose
 | `GET` | `/api/health` | Service health check |
 | `GET` | `/api/items` | List records with `search`, `category` and `played` query parameters |
 | `GET` | `/api/items/:id` | Read one record |
-| `POST` | `/api/items` | Create a record with optional `cover` and multiple `gallery` files |
-| `PUT` | `/api/items/:id` | Update a record, append gallery files or replace the cover |
+| `POST` | `/api/items` | Create a record with `portraitCover`, `landscapeCover` and up to 12 `gallery` files |
+| `PUT` | `/api/items/:id` | Update a record, append gallery files or replace or remove either cover |
 | `DELETE` | `/api/items/:id` | Delete a record and its uploaded files |
 | `GET` | `/api/summary` | Return total spending, record count, game count and backlog count |
 | `GET` | `/api/categories` | List the four built-in types and custom types |
 | `POST` | `/api/categories` | Create a custom type |
-| `GET` | `/api/cover-search` | Search covers by name through Steam or Openverse |
+| `GET` | `/api/cover-search` | Pass `query`, `category` and `orientation` (`portrait` or `landscape`). Games use Steam. Other categories use Openverse |
 | `POST` | `/api/cover-import` | Download a remote image into `server/uploads` |
 
 Create and update requests use `multipart/form-data`. Regular fields are `date`, `title`, `category`, `price`, `played`, `source` and `description`.
 
-Game cover search uses the Steam Store API by default. If `STEAMGRIDDB_API_KEY` is configured, SteamGridDB is preferred. Search results can be imported into local storage so records do not depend on remote hotlinks.
+### Portrait and landscape covers
+
+Choose **Search online** in either cover slot. Switch between portrait and landscape in the results without retyping the title. Selecting an image downloads it to `server/uploads`. Save the record to apply your choice. Searching alone leaves the record unchanged.
+
+When you have one image, a checkbox lets you use it in both layouts. New covers default to the chosen slot, with a theme placeholder in the other. On upgrade, Playlog assigns existing images by their dimensions and enables sharing to preserve both views. When both slots are filled, each layout uses its own image.
+
+The API accepts local image paths in `portraitCoverPath` and `landscapeCoverPath`. Omit a field to keep its image or send an empty string to remove it. Use `shareCover` to enable or disable sharing.
+
+Game searches use Steam by default. Playlog recognizes common Chinese and English aliases, abbreviations and edition suffixes. For example, “影之刃零 豪华版” also searches for “Phantom Blade Zero”. Edit the search terms without renaming your record. If a title is missing, try the original name, paste an image URL or upload a file.
+
+Set `STEAMGRIDDB_API_KEY` to prefer SteamGridDB. Server-side searches and image imports respect `HTTPS_PROXY`, `HTTP_PROXY` and `NO_PROXY`. Restart the server after changing these variables.
 
 ## Data model
 
@@ -94,6 +105,9 @@ playlog/
 ├─ server/
 │  ├─ index.js          # Express API, SQLite setup and uploads
 │  ├─ records.js        # Record conversion, filters and summary calculations
+│  ├─ coverFiles.js     # Cover storage and migration
+│  ├─ gameCovers.js     # Steam search and artwork deduplication
+│  ├─ gameAliases.js    # Original titles, Chinese names and abbreviations
 │  ├─ data/             # Runtime SQLite database
 │  └─ uploads/          # Runtime image files
 ├─ src/
@@ -101,7 +115,8 @@ playlog/
 │  ├─ api.ts            # Frontend API client
 │  ├─ App.tsx           # Timeline, filters, details and editor
 │  ├─ RecordDialog.tsx  # Record dialogs and local image previews
-│  ├─ ThemeShop.tsx     # Preview and apply themes
+│  ├─ CoverEditor.tsx   # Cover uploads, search and sharing
+│  ├─ ThemeShop.tsx     # Theme selection and preferences
 │  ├─ assets/           # Original artwork and animated scenes
 │  ├─ themes.css        # Theme layouts
 │  ├─ panels.css        # Form fields, dropdowns and dialogs

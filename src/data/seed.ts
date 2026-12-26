@@ -9,7 +9,9 @@ export type TimelineItem = {
   played?: boolean
   source?: string
   description?: string
-  cover?: string
+  portraitCover?: string
+  landscapeCover?: string
+  shareCover?: boolean
   gallery?: string[]
 }
 

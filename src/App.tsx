@@ -1,26 +1,27 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import type { ChangeEvent, CSSProperties, FormEvent, MouseEvent, PointerEvent } from 'react'
 import type { Category, TimelineItem } from './data/seed'
-import { addCategory, getSummary, importCover, listCategories, listItems, removeItem, saveItem, searchCovers } from './api'
-import type { CategoryOption, CoverOrientation, CoverSearchResult, Summary } from './api'
+import { addCategory, getSummary, listCategories, listItems, removeItem, saveItem } from './api'
+import type { CategoryOption, CoverOrientation, Summary } from './api'
 import './App.css'
 import { ThemeShop } from './ThemeShop'
 import { FilePreview, RecordDialog } from './RecordDialog'
+import { CoverEditor } from './CoverEditor'
+import type { CoverDraft } from './CoverEditor'
 
 type Language = 'zh' | 'en'
 type PlayedFilter = 'all' | 'played' | 'unplayed'
-type Draft = { id?: string; date: string; title: string; category: Category; price: number; played: boolean; source: string; description: string; cover: string; coverPath?: string; gallery: string[]; coverFile?: File | null; galleryFiles: File[] }
-type CoverSearchState = { query: string; results: CoverSearchResult[]; loading: boolean; error: string }
+type Draft = CoverDraft & { id?: string; date: string; title: string; category: Category; price: number; played: boolean; source: string; description: string; gallery: string[]; galleryFiles: File[] }
 
 const currentYear = new Date().getFullYear()
 const copy = {
-  zh: { eyebrow: 'PERSONAL LIBRARY / 个人档案', title: '游迹册', subtitle: '从第一款游戏开始，记下每一笔花费。', timeline: '时间轴', records: '条记录', total: '累计支出', games: '游戏记录', unplayed: '尚未游玩', add: '添加记录', search: '搜索名称、备注或来源', allCategories: '全部分类', allStatus: '全部状态', played: '玩过', unplayedStatus: '没玩过', monthTotal: '本月合计', empty: '没有找到匹配的记录', emptyHint: '换一个关键词，或者添加一条新的收藏记录。', detail: '记录详情', edit: '编辑', delete: '删除', close: '关闭', save: '保存记录', cancel: '取消', createTitle: '添加一条记录', editTitle: '编辑记录', name: '名称', date: '日期', category: '分类', price: '价格', source: '来源 / 标签', intro: '简介', cover: '封面', gallery: '相册图片', uploadCover: '上传封面', uploadGallery: '添加图片', noIntro: '还没有简介，点击编辑补充这段记录。', noGallery: '暂时没有相册图片', playedLabel: '我玩过了', local: '数据已连接', localHint: '记录保存在 SQLite 数据库中', dataNote: '金额根据明细实时计算', loading: '正在读取档案…', error: '接口暂时无法连接，请先启动 API 服务' },
-  en: { eyebrow: 'PERSONAL LIBRARY', title: 'Playlog', subtitle: 'Your collection and spending, in one timeline.', timeline: 'Timeline', records: 'records', total: 'Total spent', games: 'Games', unplayed: 'Backlog', add: 'Add record', search: 'Search title, note or source', allCategories: 'All categories', allStatus: 'All status', played: 'Played', unplayedStatus: 'Unplayed', monthTotal: 'Month total', empty: 'No matching records', emptyHint: 'Try another keyword or add a new entry to your library.', detail: 'Record details', edit: 'Edit', delete: 'Delete', close: 'Close', save: 'Save record', cancel: 'Cancel', createTitle: 'Add a record', editTitle: 'Edit record', name: 'Title', date: 'Date', category: 'Category', price: 'Price', source: 'Source / tag', intro: 'Description', cover: 'Cover', gallery: 'Gallery images', uploadCover: 'Upload cover', uploadGallery: 'Add images', noIntro: 'No description yet. Add one when you edit this record.', noGallery: 'No gallery images yet', playedLabel: 'I have played it', local: 'API connected', localHint: 'Records are stored in SQLite', dataNote: 'Totals are calculated from item prices', loading: 'Loading library…', error: 'The API is unavailable. Start the server first.' },
+  zh: { eyebrow: 'PERSONAL LIBRARY / 个人档案', title: '游迹册', subtitle: '从第一款游戏开始，记下每一笔花费。', timeline: '时间轴', records: '条记录', total: '累计支出', games: '游戏记录', unplayed: '尚未游玩', add: '添加记录', search: '搜索名称、备注或来源', allCategories: '全部分类', allStatus: '全部状态', played: '玩过', unplayedStatus: '没玩过', monthTotal: '本月合计', empty: '没有找到匹配的记录', emptyHint: '换一个关键词，或者添加一条新的收藏记录。', detail: '记录详情', edit: '编辑', delete: '删除', close: '关闭', save: '保存记录', cancel: '取消', createTitle: '添加一条记录', editTitle: '编辑记录', name: '名称', date: '日期', category: '分类', price: '价格', source: '来源 / 标签', intro: '简介', gallery: '相册图片', uploadGallery: '添加图片', noIntro: '还没有简介，点击编辑补充这段记录。', noGallery: '暂时没有相册图片', playedLabel: '我玩过了', local: '数据已连接', localHint: '记录保存在 SQLite 数据库中', dataNote: '金额根据明细实时计算', loading: '正在读取档案…', error: '接口暂时无法连接，请先启动 API 服务' },
+  en: { eyebrow: 'PERSONAL LIBRARY', title: 'Playlog', subtitle: 'Your collection and spending, in one timeline.', timeline: 'Timeline', records: 'records', total: 'Total spent', games: 'Games', unplayed: 'Backlog', add: 'Add record', search: 'Search title, note or source', allCategories: 'All categories', allStatus: 'All status', played: 'Played', unplayedStatus: 'Unplayed', monthTotal: 'Month total', empty: 'No matching records', emptyHint: 'Try another keyword or add a new entry to your library.', detail: 'Record details', edit: 'Edit', delete: 'Delete', close: 'Close', save: 'Save record', cancel: 'Cancel', createTitle: 'Add a record', editTitle: 'Edit record', name: 'Title', date: 'Date', category: 'Category', price: 'Price', source: 'Source / tag', intro: 'Description', gallery: 'Gallery images', uploadGallery: 'Add images', noIntro: 'No description yet. Add one when you edit this record.', noGallery: 'No gallery images yet', playedLabel: 'I have played it', local: 'API connected', localHint: 'Records are stored in SQLite', dataNote: 'Totals are calculated from item prices', loading: 'Loading library…', error: 'The API is unavailable. Start the server first.' },
 } as const
 
 const extraCopy = {
-  zh: { searchCover: '联网搜索封面', coverUrl: '图片地址', importUrl: '使用地址', coverSearchHint: '按名称搜索游戏或图片', searchResults: '搜索结果', noCoverResults: '没有找到合适的封面', coverSearchError: '封面搜索暂时不可用', searching: '正在搜索…', importing: '正在保存图片…', portrait: '竖版', landscape: '横版', displayMode: '显示方式', addType: '添加自定义类型', newType: '新类型名称', createType: '保存类型', cancelType: '取消', provider: '来源', categoryGroup: '类型', customCategory: '自定义类型', coverSearchNote: '联网结果会保存到 server/uploads', manualUrl: '粘贴图片地址后导入' },
-  en: { searchCover: 'Search cover online', coverUrl: 'Image URL', importUrl: 'Use URL', coverSearchHint: 'Search for a game or image by name', searchResults: 'Search results', noCoverResults: 'No suitable covers found', coverSearchError: 'Cover search is temporarily unavailable', searching: 'Searching…', importing: 'Saving image…', portrait: 'Portrait', landscape: 'Landscape', displayMode: 'Display', addType: 'Add custom type', newType: 'New type name', createType: 'Save type', cancelType: 'Cancel', provider: 'Source', categoryGroup: 'Types', customCategory: 'Custom types', coverSearchNote: 'Online results are saved to server/uploads', manualUrl: 'Paste an image URL to import' },
+  zh: { portrait: '竖版', landscape: '横版', displayMode: '显示方式', addType: '添加自定义类型', newType: '新类型名称', createType: '保存类型', cancelType: '取消', provider: '来源', categoryGroup: '类型', customCategory: '自定义类型' },
+  en: { portrait: 'Portrait', landscape: 'Landscape', displayMode: 'Display', addType: 'Add custom type', newType: 'New type name', createType: 'Save type', cancelType: 'Cancel', provider: 'Source', categoryGroup: 'Types', customCategory: 'Custom types' },
 } as const
 
 const builtinCategoryNames: Record<string, { zh: string; en: string }> = {
@@ -128,10 +129,12 @@ const coverIcons: Record<string, string> = {
   subscription: 'M2 5h20v5a2 2 0 0 0 0 4v5H2v-5a2 2 0 0 0 0-4ZM10 9l5 3-5 3Z',
 }
 
-function Cover({ item, size = 'normal' }: { item: TimelineItem; size?: 'normal' | 'large' }) {
+function Cover({ item, orientation, size = 'normal' }: { item: TimelineItem; orientation: CoverOrientation; size?: 'normal' | 'large' }) {
+  const image = orientation === 'portrait' ? item.portraitCover : item.landscapeCover
+  const source = image || (item.shareCover && (item.portraitCover || item.landscapeCover))
   const status = item.category === 'game' ? (item.played ? ' cover-played' : ' cover-unplayed') : ''
   return <div className={`cover cover-${size}${status}`} aria-hidden="true">
-    {item.cover ? <img src={item.cover} alt="" /> : <>
+    {source ? <img src={source} alt="" className={image ? undefined : 'shared-cover'} /> : <>
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
         <path d={coverIcons[item.category] ?? 'M12 2l10 6-10 6L2 8ZM2 12l10 6 10-6M2 16l10 6 10-6'} />
       </svg>
@@ -140,7 +143,12 @@ function Cover({ item, size = 'normal' }: { item: TimelineItem; size?: 'normal' 
   </div>
 }
 
-const draftFrom = (item?: TimelineItem): Draft => item ? { ...item, played: item.played ?? false, source: item.source || '', description: item.description || '', cover: item.cover || '', coverPath: item.cover || '', gallery: item.gallery || [], galleryFiles: [] } : { date: new Date().toISOString().slice(0, 10), title: '', category: 'game', price: 0, played: false, source: '', description: '', cover: '', gallery: [], galleryFiles: [] }
+const draftFrom = (item?: TimelineItem): Draft => ({
+  id: item?.id, date: item?.date || new Date().toISOString().slice(0, 10), title: item?.title || '', category: item?.category || 'game',
+  price: item?.price || 0, played: item?.played ?? false, source: item?.source || '', description: item?.description || '',
+  portraitCover: item?.portraitCover || '', landscapeCover: item?.landscapeCover || '', shareCover: item?.shareCover ?? false,
+  gallery: item?.gallery || [], galleryFiles: [],
+})
 
 const showsPlayFilter = (category: Category) => category === 'all' || category === 'game'
 
@@ -168,22 +176,22 @@ function showClick(event: MouseEvent<HTMLDivElement>) {
 }
 
 function App() {
-  const [language, setLanguage] = useState<Language>(() => (localStorage.getItem('playlog-language') as Language) || 'zh')
+  const [language, setLanguage] = useState<Language>(() => localStorage.getItem('playlog-language') === 'en' ? 'en' : 'zh')
   const [items, setItems] = useState<TimelineItem[]>([])
   const [summary, setSummary] = useState<Summary>({ total: 0, records: 0, games: 0, unplayed: 0 })
   const [categoryOptions, setCategoryOptions] = useState<CategoryOption[]>(defaultCategoryOptions)
   const [search, setSearch] = useState('')
-  const [category, setCategory] = useState<'all' | Category>('all')
-  const [playedFilter, setPlayedFilter] = useState<PlayedFilter>('all')
-  const [collapsed, setCollapsed] = useState<Set<string>>(() => new Set())
-  const [coverOrientation, setCoverOrientation] = useState<CoverOrientation>(() => (localStorage.getItem('playlog-cover-orientation') as CoverOrientation) || 'portrait')
+  const [category, setCategory] = useState(() => localStorage.getItem('playlog-category') || 'all')
+  const [playedFilter, setPlayedFilter] = useState<PlayedFilter>(() => {
+    const saved = localStorage.getItem('playlog-played')
+    return showsPlayFilter(category) && (saved === 'played' || saved === 'unplayed') ? saved : 'all'
+  })
+  const [collapsed, setCollapsed] = useState(() => new Set(localStorage.getItem('playlog-collapsed')?.split(',').filter(Boolean)))
+  const [coverOrientation, setCoverOrientation] = useState<CoverOrientation>(() => localStorage.getItem('playlog-cover-orientation') === 'portrait' ? 'portrait' : 'landscape')
   const [selected, setSelected] = useState<TimelineItem | null>(null)
   const [confirmingDelete, setConfirmingDelete] = useState(false)
   const [dialogError, setDialogError] = useState('')
   const [draft, setDraft] = useState<Draft | null>(null)
-  const [coverSearchOpen, setCoverSearchOpen] = useState(false)
-  const [coverSearchState, setCoverSearchState] = useState<CoverSearchState>({ query: '', results: [], loading: false, error: '' })
-  const [coverUrl, setCoverUrl] = useState('')
   const [coverImporting, setCoverImporting] = useState(false)
   const [addingCategory, setAddingCategory] = useState(false)
   const [newCategoryName, setNewCategoryName] = useState('')
@@ -199,12 +207,16 @@ function App() {
       setItems(nextItems)
       setSummary(nextSummary)
       setCategoryOptions(nextCategories)
+      if (category !== 'all' && !nextCategories.some((entry) => entry.id === category)) setCategory('all')
       setError(false)
     } catch { setError(true) } finally { setLoading(false) }
   }, [search, category, playedFilter])
 
   useEffect(() => { localStorage.setItem('playlog-language', language) }, [language])
   useEffect(() => { localStorage.setItem('playlog-cover-orientation', coverOrientation) }, [coverOrientation])
+  useEffect(() => { localStorage.setItem('playlog-category', category) }, [category])
+  useEffect(() => { localStorage.setItem('playlog-played', playedFilter) }, [playedFilter])
+  useEffect(() => { localStorage.setItem('playlog-collapsed', [...collapsed].join(',')) }, [collapsed])
   useEffect(() => { void Promise.resolve().then(load) }, [load])
 
   const months = useMemo(() => {
@@ -235,14 +247,12 @@ function App() {
     setDialogError('')
     setAddingCategory(false)
     setNewCategoryName('')
-    setCoverUrl('')
-    setCoverSearchOpen(false)
-    setCoverSearchState({ query: '', results: [], loading: false, error: '' })
+    setCoverImporting(false)
   }
 
   const saveDraft = async (event: FormEvent) => {
     event.preventDefault()
-    if (!draft || !draft.title.trim()) return
+    if (!draft || !draft.title.trim() || coverImporting) return
     try {
       const saved = await saveItem({ ...draft, title: draft.title.trim(), price: Number(draft.price) || 0 })
       closeForm()
@@ -264,36 +274,10 @@ function App() {
 
   const togglePlayed = async () => {
     if (selected?.category !== 'game') return
-    try { const saved = await saveItem({ ...selected, played: !selected.played, source: selected.source || '', description: selected.description || '', cover: selected.cover || '', gallery: selected.gallery || [], galleryFiles: [] }); setSelected(saved); await load() } catch { setError(true) }
+    try { const saved = await saveItem({ ...selected, played: !selected.played, source: selected.source || '', description: selected.description || '' }); setSelected(saved); await load() } catch { setError(true) }
   }
 
-  const uploadCover = (event: ChangeEvent<HTMLInputElement>) => { const file = event.target.files?.[0]; if (file) { updateDraft('coverFile', file); updateDraft('coverPath', '') } }
   const uploadGallery = (event: ChangeEvent<HTMLInputElement>) => { const files = Array.from(event.target.files || []); if (files.length) updateDraft('galleryFiles', [...(draft?.galleryFiles || []), ...files]) }
-  const runCoverSearch = async (query = coverSearchState.query) => {
-    const normalizedQuery = query.trim()
-    if (!normalizedQuery || !draft) return
-    setCoverSearchState((current) => ({ ...current, query: normalizedQuery, loading: true, error: '' }))
-    try {
-      const results = await searchCovers(normalizedQuery, draft.category, coverOrientation)
-      setCoverSearchState((current) => ({ ...current, results, loading: false }))
-    } catch (searchError) {
-      setCoverSearchState((current) => ({ ...current, results: [], loading: false, error: searchError instanceof Error ? searchError.message : t.coverSearchError }))
-    }
-  }
-  const importCoverFromUrl = async (url: string) => {
-    if (!url.trim()) return
-    setCoverImporting(true)
-    try {
-      const imported = await importCover(url.trim())
-      updateDraft('cover', imported.path)
-      updateDraft('coverPath', imported.path)
-      updateDraft('coverFile', null)
-      setCoverUrl('')
-    } catch (importError) {
-      setCoverSearchState((current) => ({ ...current, error: importError instanceof Error ? importError.message : t.coverSearchError }))
-    } finally { setCoverImporting(false) }
-  }
-  const selectCoverResult = async (result: CoverSearchResult) => { await importCoverFromUrl(result.url) }
   const createCategory = async () => {
     const name = newCategoryName.trim()
     if (!name || !draft) return
@@ -414,7 +398,7 @@ function App() {
                           <span className="record-copy">
                             <strong>{item.title}</strong><strong className="record-price">{cost}</strong>
                           </span>
-                          <span className="cover-stage"><Cover item={item} /></span>
+                          <span className="cover-stage"><Cover item={item} orientation={coverOrientation} /></span>
                         </button>
                       })}
                     </div>
@@ -429,7 +413,7 @@ function App() {
     {selected && !draft && !confirmingDelete && <RecordDialog mode="detail" title={t.detail} closeLabel={t.close} onClose={() => setSelected(null)}>
       <div className="dialog-body">
         <div className="record-summary">
-          <Cover item={selected} size="large" />
+          <Cover item={selected} orientation={coverOrientation} size="large" />
           <div className="record-meta">
             <div className="record-kicker">
               <span>{getCategoryLabel(selected.category, categoryOptions, language)}</span>
@@ -481,25 +465,9 @@ function App() {
             <label className="span-two"><span>{t.source}</span><input value={draft.source} onChange={(event) => updateDraft('source', event.target.value)} placeholder={language === 'zh' ? 'XGP / 家庭库 / Epic…' : 'XGP / Family Library / Epic…'} /></label>
             <label className="span-two"><span>{t.intro}</span><textarea rows={3} placeholder={language === 'zh' ? '写下简介或游玩感受…' : 'Add a description or notes…'} value={draft.description} onChange={(event) => updateDraft('description', event.target.value)} /></label>
           </div>
+          <CoverEditor key={draft.category} language={language} draft={draft} onImporting={setCoverImporting}
+            onChange={(covers) => setDraft((current) => current && { ...current, ...covers })} />
           <div className="upload-grid">
-            <div>
-              <span className="detail-label">{t.cover}</span>
-              <div className="upload-cover-box">
-                <div className="cover-preview">{draft.coverFile ? <FilePreview file={draft.coverFile} /> : draft.cover ? <img src={draft.cover} alt="" /> : <Cover item={{ ...draft, id: draft.id || 'draft' } as TimelineItem} />}</div>
-                <div className="cover-actions">
-                  <button type="button" className="upload-button" onClick={() => { setCoverSearchOpen(true); setCoverSearchState({ query: draft.title, results: [], loading: false, error: '' }); void runCoverSearch(draft.title) }}>{t.searchCover}</button>
-                  <label className="upload-button">{t.uploadCover}<input type="file" accept="image/*" onChange={uploadCover} /></label>
-                  <div className="cover-url-row"><input value={coverUrl} onChange={(event) => setCoverUrl(event.target.value)} placeholder={t.coverUrl} /><button type="button" className="secondary-button" disabled={coverImporting} onClick={() => void importCoverFromUrl(coverUrl)}>{coverImporting ? t.importing : t.importUrl}</button></div>
-                  {draft.coverFile && <small>{draft.coverFile.name}</small>}
-                  {coverSearchState.error && <small className="cover-search-error">{coverSearchState.error}</small>}
-                </div>
-                {coverSearchOpen && <div className="cover-search-panel">
-                  <div className="cover-search-head"><input value={coverSearchState.query} onChange={(event) => setCoverSearchState((current) => ({ ...current, query: event.target.value }))} onKeyDown={(event) => { if (event.key === 'Enter') { event.preventDefault(); void runCoverSearch() } }} placeholder={t.coverSearchHint} /><button type="button" className="primary-button" onClick={() => void runCoverSearch()}>{coverSearchState.loading ? t.searching : t.searchCover}</button></div>
-                  <p className="cover-search-note">{t.coverSearchNote}</p>
-                  {coverSearchState.results.length ? <div className="cover-result-grid">{coverSearchState.results.map((result) => <button type="button" className="cover-result" key={result.id} onClick={() => void selectCoverResult(result)}><img src={result.thumbnail || result.url} alt="" /><span>{result.title}</span><small>{result.provider}</small></button>)}</div> : !coverSearchState.loading && <p className="muted-text">{t.noCoverResults}</p>}
-                </div>}
-              </div>
-            </div>
             <div>
               <span className="detail-label">{t.gallery}</span>
               <div className="upload-gallery-box">{draft.gallery.map((image, index) => <img key={`${image}-${index}`} src={image} alt="" />)}{draft.galleryFiles.map((file, index) => <FilePreview file={file} key={index} />)}<label className="upload-button">＋ {t.uploadGallery}<input type="file" accept="image/*" multiple onChange={uploadGallery} /></label></div>
@@ -510,7 +478,7 @@ function App() {
         <div className="modal-actions">
           {dialogError && <span className="dialog-error" role="alert">{dialogError}</span>}
           <button type="button" className="secondary-button" onClick={closeForm}>{t.cancel}</button>
-          <button className="primary-button" type="submit">{t.save}</button>
+          <button className="primary-button" type="submit" disabled={coverImporting}>{t.save}</button>
         </div>
       </form>
     </RecordDialog>}

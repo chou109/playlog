@@ -39,7 +39,7 @@
   .theme-option:is(:hover, :focus-visible) { translate: 0 -4px; }
   .theme-option .theme-action span { transition: transform .18s; }
   .theme-option:is(:hover, :focus-visible) .theme-action span { transform: translateX(4px); }
-  .month-heading:focus .month-summary, .cover-large, .drawer-top .eyebrow, .theme-preview strong,
+  .month-heading:focus .month-summary, .cover-large, .drawer-top .eyebrow,
   .theme-shop[open] .theme-art, .played-toggle.checked span { animation: var(--entrance) .32s ease-out; }
   .played-toggle span { display: inline-block; }
   .theme-art { position: relative; overflow: hidden; }

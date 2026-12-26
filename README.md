@@ -23,12 +23,13 @@
 | 快速定位 | 右侧每条短线代表一个月。悬停可预览年月、支出和记录名称，点击即可跳转。触屏上按住滑动预览，松开跳转 |
 | 价格 | 价格由数据库中的明细实时汇总，支持免费、家庭库、XGP、喜加一和卡带回血等备注 |
 | 分类 | 游戏、游戏机、外设和订阅，支持在记录表单中添加自定义类型 |
-| 封面 | 竖版 / 横版显示切换，游戏可从 Steam 搜索，其他类型可从 Openverse 搜索，也支持 URL 导入和本地上传 |
+| 封面 | 横版和竖版可分别上传、搜索、导入或移除。只有一张图时，可勾选另一种版式也使用它 |
 | 游玩状态 | 时间轴上，没玩过的游戏封面较暗，玩过的较亮。只有游戏可以标记游玩状态，切换到其他分类时，游玩筛选自动清空并隐藏 |
 | 详情 | 点开封面或名称查看分类、日期、简介、相册、来源和价格。可在详情中修改游玩状态，编辑时可预览选中的本地图片 |
 | CRUD | 新增、查询、编辑、删除，包含 REST API |
 | 筛选 | 名称、来源、简介搜索，分类筛选，玩没玩过筛选 |
-| 主题商店 | 在「主题商店」中选择「并排对比」，可切换宽屏或手机视图。点击任意主题试用，选择「应用主题」后，当前浏览器会记住选择 |
+| 主题商店 | 从顶部进入，点击主题卡片立即应用并记住选择。「并排对比」可查看宽屏和手机效果 |
+| 显示偏好 | 首次使用默认横版。当前浏览器会记住主题、横竖版、语言、分类、游玩筛选和月份折叠状态，搜索词仅在本次浏览中生效 |
 | 本地化 | 简体中文与英文界面，日期和数字会跟随语言格式化 |
 | 数据持久化 | SQLite 保存记录，本地文件夹保存上传图片 |
 
@@ -66,18 +67,28 @@ npm start
 | `GET` | `/api/health` | 检查服务状态 |
 | `GET` | `/api/items` | 查询记录，支持 `search`、`category`、`played` 参数 |
 | `GET` | `/api/items/:id` | 查询单条记录 |
-| `POST` | `/api/items` | 创建记录，支持 `cover` 和多个 `gallery` 图片字段 |
-| `PUT` | `/api/items/:id` | 更新记录，可追加相册图片或替换封面 |
+| `POST` | `/api/items` | 创建记录，支持 `portraitCover`、`landscapeCover` 和最多 12 张 `gallery` 图片 |
+| `PUT` | `/api/items/:id` | 更新记录，可追加相册图片或分别替换、移除两种封面 |
 | `DELETE` | `/api/items/:id` | 删除记录并清理已上传图片 |
 | `GET` | `/api/summary` | 返回累计金额、记录数、游戏数和未玩数量 |
 | `GET` | `/api/categories` | 返回四个内置类型和用户自定义类型 |
 | `POST` | `/api/categories` | 创建自定义类型 |
-| `GET` | `/api/cover-search` | 按名称搜索封面，游戏使用 Steam，其他类型使用 Openverse |
+| `GET` | `/api/cover-search` | 传入 `query`、`category` 和 `orientation`（`portrait` 或 `landscape`）。游戏使用 Steam，其他类型使用 Openverse |
 | `POST` | `/api/cover-import` | 下载远程图片并保存到 `server/uploads` |
 
 创建和更新接口使用 `multipart/form-data`。普通字段包括 `date`、`title`、`category`、`price`、`played`、`source` 和 `description`。
 
-游戏封面搜索默认使用 Steam Store API。配置 `STEAMGRIDDB_API_KEY` 后会优先使用 SteamGridDB。封面搜索结果需要通过导入操作保存到本地，避免依赖远程热链。
+### 横版与竖版封面
+
+在想要填写的封面位点击「联网搜索」，也可以从结果区切换横版和竖版。点击候选图会把它下载到 `server/uploads`，保存记录后才会替换原封面。只搜索不会修改记录。
+
+只有一张图时，可勾选共用。新图默认只用于所选版式，另一版显示主题占位图。升级时会按原图尺寸把旧封面放到对应位置并开启共用。两张图都设置后，各自独立显示。
+
+接口接受 `portraitCoverPath` 和 `landscapeCoverPath` 作为已导入的本地图片路径。更新时省略字段会保留原图，传空字符串会移除该图。`shareCover` 控制单图共用。
+
+游戏默认使用 Steam 搜索。游迹册会识别常见中英文别名、简称和版本后缀，例如「影之刃零 豪华版」可匹配「Phantom Blade Zero」。搜索框里的关键词可以单独修改，记录名称保持不变。未收录的游戏也可以手动输入原名、粘贴图片地址或上传本地图片。
+
+配置 `STEAMGRIDDB_API_KEY` 后优先使用 SteamGridDB。服务端搜索和图片导入会读取 `HTTPS_PROXY`、`HTTP_PROXY` 和 `NO_PROXY` 环境变量，更改后需重启服务。
 
 ## 数据口径
 
@@ -94,6 +105,9 @@ playlog/
 ├─ server/
 │  ├─ index.js          # Express API、SQLite 初始化和图片上传
 │  ├─ records.js        # 记录读写转换、筛选和统计
+│  ├─ coverFiles.js     # 双封面存储和旧记录迁移
+│  ├─ gameCovers.js     # Steam 封面查询与去重
+│  ├─ gameAliases.js    # 游戏原名、中文名和简称
 │  ├─ data/             # 运行时生成的 SQLite 数据库
 │  └─ uploads/          # 运行时生成的图片文件
 ├─ src/
@@ -101,7 +115,8 @@ playlog/
 │  ├─ api.ts            # 前端 API 客户端
 │  ├─ App.tsx           # 时间轴、筛选、详情和编辑表单
 │  ├─ RecordDialog.tsx  # 记录弹窗与本地图片预览
-│  ├─ ThemeShop.tsx     # 主题预览与应用
+│  ├─ CoverEditor.tsx   # 分版式上传、搜索和共用
+│  ├─ ThemeShop.tsx     # 主题选择与记忆
 │  ├─ assets/           # 原创主题插画与动态场景
 │  ├─ themes.css        # 三套主题
 │  ├─ panels.css        # 输入框、下拉菜单与弹窗

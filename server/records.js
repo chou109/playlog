@@ -1,9 +1,14 @@
-export const toItem = (row) => ({
+const imageUrl = (file) => file ? `/uploads/${file}` : ''
+
+export const toItem = ({ portrait_cover, landscape_cover, share_cover, ...row }) => ({
   ...row,
   price: Number(row.price),
   played: row.category === 'game' ? Boolean(row.played) : undefined,
   gallery: JSON.parse(row.gallery || '[]'),
-  cover: row.cover ? `/uploads/${row.cover}` : '',
+  cover: imageUrl(portrait_cover || landscape_cover),
+  portraitCover: imageUrl(portrait_cover),
+  landscapeCover: imageUrl(landscape_cover),
+  shareCover: Boolean(share_cover),
 })
 
 export const parseBody = (body, current = {}) => {

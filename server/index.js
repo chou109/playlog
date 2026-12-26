@@ -1,4 +1,7 @@
 import { listItems, parseBody, summarize, toItem } from './records.js'
+import { gameSearchTerms, searchSteamCovers } from './gameCovers.js'
+import { migrateCovers, readCovers } from './coverFiles.js'
+import { EnvHttpProxyAgent, fetch } from 'undici'
 import express from 'express'
 import multer from 'multer'
 import Database from 'better-sqlite3'
@@ -26,7 +29,9 @@ database.exec(`
     played INTEGER NOT NULL DEFAULT 0,
     source TEXT NOT NULL DEFAULT '',
     description TEXT NOT NULL DEFAULT '',
-    cover TEXT NOT NULL DEFAULT '',
+    portrait_cover TEXT NOT NULL DEFAULT '',
+    landscape_cover TEXT NOT NULL DEFAULT '',
+    share_cover INTEGER NOT NULL DEFAULT 0,
     gallery TEXT NOT NULL DEFAULT '[]',
     created_at TEXT NOT NULL,
     updated_at TEXT NOT NULL
@@ -38,6 +43,8 @@ database.exec(`
     created_at TEXT NOT NULL
   )
 `)
+
+migrateCovers(database, uploadDir)
 
 const builtinCategories = [
   { id: 'game', name: '游戏' },
@@ -53,15 +60,18 @@ builtinCategories.forEach((category) => categoryInsert.run({ ...category, create
 database.prepare(`UPDATE items SET category = 'console'
   WHERE category = 'hardware' AND (source LIKE '%主机%' OR title LIKE '%Switch%')`).run()
 database.prepare("UPDATE items SET category = 'peripheral' WHERE category = 'hardware'").run()
-const insertItem = database.prepare(`INSERT INTO items (id, date, title, category, price, played, source, description, cover, gallery, created_at, updated_at)
-  VALUES (@id, @date, @title, @category, @price, @played, @source, @description, @cover, @gallery, @created_at, @updated_at)`)
+const insertItem = database.prepare(`INSERT INTO items (id, date, title, category, price, played, source, description,
+  portrait_cover, landscape_cover, share_cover, gallery, created_at, updated_at)
+  VALUES (@id, @date, @title, @category, @price, @played, @source, @description,
+  @portrait_cover, @landscape_cover, @share_cover, @gallery, @created_at, @updated_at)`)
 
 if (database.prepare('SELECT COUNT(*) AS count FROM items').get().count === 0) {
   const now = new Date().toISOString()
   const seedTransaction = database.transaction(() => {
     seedItems.forEach((item) => insertItem.run({
       id: item.id, date: item.date, title: item.title, category: item.category, price: item.price,
-      played: item.played ? 1 : 0, source: item.source || '', description: item.description || '', cover: '', gallery: '[]', created_at: now, updated_at: now,
+      played: item.played ? 1 : 0, source: item.source || '', description: item.description || '',
+      portrait_cover: '', landscape_cover: '', share_cover: 0, gallery: '[]', created_at: now, updated_at: now,
     }))
   })
   seedTransaction()
@@ -71,36 +81,19 @@ const app = express()
 app.use(express.json({ limit: '4mb' }))
 app.use('/uploads', express.static(uploadDir))
 
-const coverSearchHeaders = { 'User-Agent': 'Playlog/1.0 (personal library)' }
+const coverDispatcher = new EnvHttpProxyAgent()
+const fetchCover = (url, { headers, timeout = 12000 } = {}) => fetch(url, {
+  dispatcher: coverDispatcher,
+  headers: { 'User-Agent': 'Playlog/1.0 (personal library)', ...headers },
+  signal: AbortSignal.timeout(timeout),
+})
 const fetchJson = async (url, options = {}) => {
-  const response = await fetch(url, { ...options, headers: { ...coverSearchHeaders, ...(options.headers || {}) }, signal: AbortSignal.timeout(12000) })
+  const response = await fetchCover(url, options)
   if (!response.ok) throw new Error(`Remote service returned ${response.status}`)
   return response.json()
 }
 
 const getCoverOrientation = (width, height) => Number(width) > Number(height) ? 'landscape' : 'portrait'
-
-const searchSteamCovers = async (query, orientation) => {
-  const url = new URL('https://store.steampowered.com/api/storesearch/')
-  url.searchParams.set('term', query)
-  url.searchParams.set('l', 'english')
-  url.searchParams.set('cc', 'us')
-  url.searchParams.set('max_results', '10')
-  const result = await fetchJson(url)
-  const items = (result.items || []).filter((item) => item.type === 'app').slice(0, 8)
-  return items.map((item) => {
-    const id = String(item.id)
-    const landscape = item.tiny_image || `https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/${id}/header.jpg`
-    const portrait = `https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/${id}/library_600x900.jpg`
-    return {
-      id: `steam-${id}-${orientation}`,
-      title: item.name,
-      url: orientation === 'portrait' ? portrait : landscape,
-      thumbnail: orientation === 'portrait' ? portrait : landscape,
-      provider: 'Steam',
-    }
-  })
-}
 
 const searchSteamGridDb = async (query, orientation) => {
   const apiKey = process.env.STEAMGRIDDB_API_KEY
@@ -128,6 +121,7 @@ const searchOpenverseCovers = async (query, category, orientation) => {
   const fetchResults = async (term) => {
     const url = new URL('https://api.openverse.org/v1/images/')
     url.searchParams.set('q', term)
+    url.searchParams.set('aspect_ratio', orientation === 'portrait' ? 'tall' : 'wide')
     url.searchParams.set('page_size', '12')
     return fetchJson(url)
   }
@@ -153,7 +147,7 @@ const storage = multer.diskStorage({
     callback(null, `${Date.now()}-${Math.random().toString(36).slice(2, 8)}${extension}`)
   },
 })
-const upload = multer({ storage, limits: { fileSize: 10 * 1024 * 1024, files: 13 } })
+const upload = multer({ storage, limits: { fileSize: 10 * 1024 * 1024, files: 14 } })
 
 const deleteStoredFile = (fileName) => {
   if (!fileName) return
@@ -186,12 +180,14 @@ app.post('/api/categories', (request, response) => {
 app.get('/api/cover-search', async (request, response) => {
   const query = String(request.query.query || '').trim()
   const category = String(request.query.category || 'game')
-  const orientation = request.query.orientation === 'landscape' ? 'landscape' : 'portrait'
+  const orientation = request.query.orientation === 'portrait' ? 'portrait' : 'landscape'
   if (!query) return response.json([])
   try {
     if (category === 'game') {
-      const steamGridResults = await searchSteamGridDb(query, orientation).catch(() => [])
-      return response.json(steamGridResults.length ? steamGridResults : await searchSteamCovers(query, orientation))
+      const terms = gameSearchTerms(query)
+      if (!terms.length) return response.json([])
+      const steamGridResults = await searchSteamGridDb(terms[0], orientation).catch(() => [])
+      return response.json(steamGridResults.length ? steamGridResults : await searchSteamCovers(terms, orientation, fetchJson))
     }
     return response.json(await searchOpenverseCovers(query, category, orientation))
   } catch (error) {
@@ -205,7 +201,7 @@ app.post('/api/cover-import', async (request, response) => {
   try { parsedUrl = new URL(remoteUrl) } catch { return response.status(400).json({ message: 'A valid image URL is required' }) }
   if (!['http:', 'https:'].includes(parsedUrl.protocol)) return response.status(400).json({ message: 'Only HTTP and HTTPS image URLs are supported' })
   try {
-    const remote = await fetch(parsedUrl, { headers: coverSearchHeaders, signal: AbortSignal.timeout(20000) })
+    const remote = await fetchCover(parsedUrl, { timeout: 20000 })
     if (!remote.ok) return response.status(502).json({ message: `Image download failed with ${remote.status}` })
     const contentType = remote.headers.get('content-type') || ''
     if (!contentType.startsWith('image/')) return response.status(415).json({ message: 'The selected URL is not an image' })
@@ -234,18 +230,26 @@ app.get('/api/items/:id', (request, response) => {
   return response.json(toItem(row))
 })
 
-const handleFiles = upload.fields([{ name: 'cover', maxCount: 1 }, { name: 'gallery', maxCount: 12 }])
+const handleFiles = upload.fields([
+  { name: 'portraitCover', maxCount: 1 }, { name: 'landscapeCover', maxCount: 1 },
+  { name: 'cover', maxCount: 1 }, { name: 'gallery', maxCount: 12 },
+])
+const coverInUse = database.prepare('SELECT 1 FROM items WHERE portrait_cover = ? OR landscape_cover = ? LIMIT 1')
+const removeUnusedCovers = (current) => {
+  for (const name of [current.portrait_cover, current.landscape_cover]) {
+    if (name && !coverInUse.get(name, name)) deleteStoredFile(name)
+  }
+}
 
 app.post('/api/items', handleFiles, (request, response) => {
   const payload = parseBody(request.body)
   if (!payload.title) return response.status(400).json({ message: 'Title is required' })
   const files = request.files || {}
-  const importedCover = String(request.body.coverPath || '').startsWith('/uploads/') ? path.basename(request.body.coverPath) : ''
-  const cover = files.cover?.[0]?.filename || importedCover
+  const covers = readCovers(request.body, files)
   const gallery = (files.gallery || []).map((file) => `/uploads/${file.filename}`)
   const id = `item-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`
   const now = new Date().toISOString()
-  insertItem.run({ ...payload, id, played: payload.played ? 1 : 0, cover, gallery: JSON.stringify(gallery), created_at: now, updated_at: now })
+  insertItem.run({ ...payload, id, played: payload.played ? 1 : 0, ...covers, gallery: JSON.stringify(gallery), created_at: now, updated_at: now })
   return response.status(201).json(toItem(getStoredRow(id)))
 })
 
@@ -255,25 +259,25 @@ app.put('/api/items/:id', handleFiles, (request, response) => {
   const payload = parseBody(request.body, current)
   if (!payload.title) return response.status(400).json({ message: 'Title is required' })
   const files = request.files || {}
-  const importedCover = String(request.body.coverPath || '').startsWith('/uploads/') ? path.basename(request.body.coverPath) : ''
-  const cover = files.cover?.[0]?.filename || importedCover || current.cover
+  const covers = readCovers(request.body, files, current)
   const uploadedGallery = (files.gallery || []).map((file) => `/uploads/${file.filename}`)
   const gallery = uploadedGallery.length ? [...JSON.parse(current.gallery || '[]'), ...uploadedGallery] : JSON.parse(current.gallery || '[]')
   const now = new Date().toISOString()
   database.prepare(`UPDATE items SET date=@date, title=@title, category=@category, price=@price, played=@played,
-    source=@source, description=@description, cover=@cover, gallery=@gallery, updated_at=@updated_at WHERE id=@id`).run({
-    ...payload, id: request.params.id, played: payload.played ? 1 : 0, cover, gallery: JSON.stringify(gallery), updated_at: now,
+    source=@source, description=@description, portrait_cover=@portrait_cover, landscape_cover=@landscape_cover,
+    share_cover=@share_cover, gallery=@gallery, updated_at=@updated_at WHERE id=@id`).run({
+    ...payload, id: request.params.id, played: payload.played ? 1 : 0, ...covers, gallery: JSON.stringify(gallery), updated_at: now,
   })
-  if (cover !== current.cover) deleteStoredFile(current.cover)
+  removeUnusedCovers(current)
   return response.json(toItem(getStoredRow(request.params.id)))
 })
 
 app.delete('/api/items/:id', (request, response) => {
   const current = getStoredRow(request.params.id)
   if (!current) return response.status(404).json({ message: 'Record not found' })
-  deleteStoredFile(current.cover)
-  JSON.parse(current.gallery || '[]').forEach((image) => deleteStoredFile(image))
   database.prepare('DELETE FROM items WHERE id = ?').run(request.params.id)
+  removeUnusedCovers(current)
+  JSON.parse(current.gallery || '[]').forEach((image) => deleteStoredFile(image))
   return response.status(204).end()
 })
 
