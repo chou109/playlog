@@ -4,6 +4,7 @@ import type { Category, TimelineItem } from './data/seed'
 import { addCategory, getSummary, importCover, listCategories, listItems, removeItem, saveItem, searchCovers } from './api'
 import type { CategoryOption, CoverOrientation, CoverSearchResult, Summary } from './api'
 import './App.css'
+import { ThemeShop } from './ThemeShop'
 
 type Language = 'zh' | 'en'
 type PlayedFilter = 'all' | 'played' | 'unplayed'
@@ -250,7 +251,16 @@ function App() {
   }
 
   return <div className={`app-shell cover-mode-${coverOrientation}`}>
-    <main className="main-content"><header className="topbar"><div className="topbar-brand"><div className="brand-mark"><span>PL</span><em>游迹册</em></div></div><div className="topbar-actions"><span className="sync-dot"><i /> {t.local}</span><button className="language-switch" onClick={() => setLanguage(language === 'zh' ? 'en' : 'zh')} aria-label="Switch language"><span className={language === 'zh' ? 'selected' : ''}>中</span><span>/</span><span className={language === 'en' ? 'selected' : ''}>EN</span></button><button className="avatar">Z</button></div></header>
+    <main className="main-content">
+      <header className="topbar">
+        <div className="topbar-brand"><div className="brand-mark"><span>PL</span><em>游迹册</em></div></div>
+        <div className="topbar-actions">
+          <span className="sync-dot"><i /> {t.local}</span>
+          <ThemeShop language={language} />
+          <button className="language-switch" onClick={() => setLanguage(language === 'zh' ? 'en' : 'zh')} aria-label="Switch language"><span className={language === 'zh' ? 'selected' : ''}>中</span><span>/</span><span className={language === 'en' ? 'selected' : ''}>EN</span></button>
+          <button className="avatar">Z</button>
+        </div>
+      </header>
       <div className="content-wrap"><section className="hero"><div><p className="eyebrow">{t.eyebrow}</p><h1>{t.title}<span>.</span></h1><p className="hero-subtitle">{t.subtitle}</p></div><div className="hero-note"><span>✦</span>{t.dataNote}</div></section>
         <section className="metrics-grid">
           <article className="metric-card metric-primary">

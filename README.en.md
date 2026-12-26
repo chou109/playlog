@@ -28,6 +28,7 @@ The default deployment is a local single-user setup without accounts. Images are
 | Details | Cover, description, multiple gallery images, source and price |
 | CRUD | Create, read, update and delete through a REST API |
 | Filters | Search by title, source or description, plus category and play-status filters |
+| Theme shop | Open **Theme shop** in the upper right to preview a theme across the page. Use the arrows to compare themes, then choose **Apply theme** to save your choice in this browser |
 | Localization | Simplified Chinese and English with localized dates and number formatting |
 | Persistence | SQLite for records and local file storage for uploaded images |
 
@@ -116,7 +117,11 @@ npm start         # Start the built application
 
 ## Design direction
 
-Playlog uses a high-contrast black, red, and warm-paper system inspired by the visual language of Persona 5, with angled compositions, label blocks, and red price tags guiding the reading rhythm. It uses CSS graphics and project data only, without official artwork. The timeline is optimized for scanning, clicking a cover or title opens the detail drawer, and the editor handles maintenance without leaving the page. On smaller screens the central axis and alternating month sides remain intact while covers take priority and prices stay fully visible.
+| Persona 5 · Crimson Masquerade (default) | Persona 3 · Midnight Blue | Persona 4 · Golden Channel |
+| :---: | :---: | :---: |
+| ![Red and black mask](src/assets/crimson.svg) | ![Moonlit city on the water](src/assets/midnight.svg) | ![Retro television and color bars](src/assets/golden.svg) |
+
+All three themes use original SVG illustrations and CSS graphics. On wide screens, each summary card shows a large figure below its label. Compact cards keep all three figures visible on smaller screens and leave more room for the timeline. Select a cover or title to view and edit the entry without leaving the page.
 
 ## Roadmap
 
