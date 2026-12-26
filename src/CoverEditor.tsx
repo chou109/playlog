@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { importCover, searchCovers } from './api'
 import type { CoverOrientation, CoverSearchResult } from './api'
+import { platformHint } from '../shared/coverPlatform'
 import { FilePreview } from './RecordDialog'
 
 export type CoverDraft = { portraitCover: string | File; landscapeCover: string | File; shareCover: boolean }
@@ -45,11 +46,6 @@ const platforms = { switch: 'Switch', playstation: 'PlayStation', xbox: 'Xbox', 
 const regions: Record<string, string> = {
   'North America': '北美', Europe: '欧洲', Japan: '日本', Germany: '德国', China: '中国', Australia: '澳大利亚',
   Canada: '加拿大', World: '全球', 'The Netherlands': '荷兰', Korea: '韩国', Brazil: '巴西', France: '法国',
-}
-const platformHint = (source: string) => {
-  if (/switch|任天堂|卡带|\bns2?\b/i.test(source)) return 'switch'
-  if (/playstation|\bps[345]?\b/i.test(source)) return 'playstation'
-  if (/xbox/i.test(source)) return 'xbox'
 }
 
 export function CoverEditor({ language, draft, onChange, onImporting }: Props) {

@@ -10,6 +10,7 @@ import './App.css'
 import { ThemeShop } from './ThemeShop'
 import { FilePreview, RecordDialog } from './RecordDialog'
 import { CoverEditor } from './CoverEditor'
+import { CoverBatch } from './CoverBatch'
 import type { CoverDraft } from './CoverEditor'
 
 type Language = 'zh' | 'en'
@@ -253,7 +254,7 @@ function App({ initial, user }: { initial: Preferences; user: User }) {
     event.preventDefault()
     if (!draft || !draft.title.trim() || coverImporting) return
     try {
-      const saved = await saveItem({ ...draft, title: draft.title.trim(), price: Number(draft.price) || 0 })
+      const saved = await saveItem({ ...draft, title: draft.title.trim(), price: Number(draft.price) || 0 }, selected ?? undefined)
       closeForm()
       setSelected(saved)
       await load(true)
@@ -273,7 +274,7 @@ function App({ initial, user }: { initial: Preferences; user: User }) {
 
   const togglePlayed = async () => {
     if (selected?.category !== 'game') return
-    try { const saved = await saveItem({ ...selected, played: !selected.played, source: selected.source || '', description: selected.description || '' }); setSelected(saved); await load(true) } catch { setError(true) }
+    try { const saved = await saveItem({ ...selected, played: !selected.played, source: selected.source || '', description: selected.description || '' }, selected); setSelected(saved); await load(true) } catch { setError(true) }
   }
 
   const uploadGallery = (event: ChangeEvent<HTMLInputElement>) => { const files = Array.from(event.target.files || []); if (files.length) updateDraft('galleryFiles', [...(draft?.galleryFiles || []), ...files]) }
@@ -301,6 +302,7 @@ function App({ initial, user }: { initial: Preferences; user: User }) {
         <div className="topbar-brand"><div className="brand-mark"><span>PL</span><em>{t.title}</em></div></div>
         <div className="topbar-actions">
           <span className="sync-dot"><i /> {t.local}</span>
+          <CoverBatch language={language} orientation={coverOrientation} reload={load} />
           <ThemeShop language={language} theme={theme} onChange={(theme) => void updatePreferences({ theme })} />
           <button className="language-switch" onClick={() => void updatePreferences({ language: language === 'zh' ? 'en' : 'zh' })} aria-label="Switch language"><span className={language === 'zh' ? 'selected' : ''}>中</span><span>/</span><span className={language === 'en' ? 'selected' : ''}>EN</span></button>
           <AccountMenu user={user} language={language} />

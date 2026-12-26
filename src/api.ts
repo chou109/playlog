@@ -117,14 +117,17 @@ export async function importCover(url: string, signal?: AbortSignal, thumbnail?:
   }
 }
 
-export const saveItem = (item: ItemInput) => {
+export const saveItem = (item: ItemInput, original?: TimelineItem) => {
   const form = new FormData()
   for (const key of ['title', 'category', 'date', 'price', 'source', 'description', 'played', 'shareCover'] as const) {
     if (key === 'played' && item.category !== 'game') continue
+    if (key === 'shareCover' && original && item.shareCover === original.shareCover) continue
     if (item[key] !== undefined) form.append(key, String(item[key]))
   }
   for (const key of ['portraitCover', 'landscapeCover'] as const) {
     const cover = item[key]
+    // An automatic fill may have finished while this editor was open.
+    if (original && cover === original[key]) continue
     if (cover instanceof File) form.append(key, cover)
     else if (cover !== undefined) form.append(`${key}Path`, cover)
   }

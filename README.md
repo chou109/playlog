@@ -91,9 +91,18 @@ npm start
 | `GET` | `/api/preferences` | 读取当前账本的显示偏好 |
 | `PATCH` | `/api/preferences` | 用 JSON 提交变更字段。`?initialize=true` 只补充尚未保存的字段 |
 | `GET` | `/api/cover-search` | 传入 `query`、`category` 和 `orientation`（`portrait` 或 `landscape`）。游戏可选 `platform`，其他分类自动合并多个来源 |
+| `GET` / `POST` / `DELETE` | `/api/cover-batch` | 查询进度、开始或停止补图 · `orientation` = `landscape` / `portrait` / `both`, `includeShared` = `false` |
 | `POST` | `/api/cover-import` | 下载远程图片并保存到 `server/uploads` |
 
 创建和更新接口使用 `multipart/form-data`。普通字段包括 `date`、`title`、`category`、`price`、`played`、`source` 和 `description`。
+
+### 批量补全封面
+
+在顶部点击 **补全封面**，选择横版、竖版或横竖都补，检查待补张数后点击 **一键补全**。范围是当前账号的全部记录，包括筛选隐藏的游戏、主机、外设、订阅等。已共用封面的空位默认跳过，可勾选单独补图。已有图片保留。
+
+每个空位按单条搜索相同的规则选择第一张图。记录名称会发送给相应的图片搜索服务。原图下载失败时仅重试同图预览。无结果或失败会记入明细，其他记录继续处理。结果可能有误，可在编辑页手动更换。
+
+可以收起面板或刷新页面，服务端会继续执行。停止不会撤销已保存的图片。重启服务后如有剩余，再次运行即可跳过已完成的部分。
 
 ### 横版与竖版封面
 
@@ -138,6 +147,7 @@ playlog/
 │  ├─ accounts.js       # 登录、会话和成员管理
 │  ├─ library.js        # 独立账本和图片权限
 │  ├─ records.js        # 记录读写转换、筛选和统计
+│  ├─ coverBatch.js     # 按账号批量补全空位
 │  ├─ coverFiles.js     # 双封面存储和旧记录迁移
 │  ├─ gameCovers.js     # Steam 封面查询与去重
 │  ├─ consoleCovers.js  # 主机平台匹配、社区图库与多来源合并
@@ -152,6 +162,7 @@ playlog/
 │  ├─ App.tsx           # 时间轴、筛选、详情和编辑表单
 │  ├─ timelinePosition.ts # 更新记录时保留浏览位置
 │  ├─ RecordDialog.tsx  # 记录弹窗与本地图片预览
+│  ├─ CoverBatch.tsx    # 批量补图、进度和结果
 │  ├─ CoverEditor.tsx   # 分版式上传、搜索和共用
 │  ├─ ThemeShop.tsx     # 主题选择
 │  ├─ usePreferences.ts # 迁移浏览器旧偏好并保存变更

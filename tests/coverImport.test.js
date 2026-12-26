@@ -1,9 +1,20 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { importCover } from '../src/api.ts'
+import { importCover, saveItem } from '../src/api.ts'
 
 const original = 'https://example.com/full.jpg'
 const preview = 'https://example.com/small.jpg'
+
+test('saving a stale draft omits unchanged cover slots but still sends explicit removal', async (t) => {
+  const original = { id: 'sample', title: 'A', landscapeCover: '', portraitCover: '/uploads/old.jpg', shareCover: false }
+  t.mock.method(globalThis, 'fetch', async (_path, { body }) => {
+    assert.equal(body.has('landscapeCoverPath'), false)
+    assert.equal(body.has('shareCover'), false)
+    assert.equal(body.get('portraitCoverPath'), '')
+    return Response.json({})
+  })
+  await saveItem({ ...original, portraitCover: '' }, original)
+})
 
 test('an unavailable product original retries only the same image preview and reports the substitution', async (t) => {
   const urls = []

@@ -91,9 +91,18 @@ Requests use a session cookie. Send `X-Playlog` with the current user ID for wri
 | `GET` | `/api/preferences` | Read the library’s display preferences |
 | `PATCH` | `/api/preferences` | Submit changed fields as JSON. Add `?initialize=true` to fill only missing fields |
 | `GET` | `/api/cover-search` | Pass `query`, `category` and `orientation` (`portrait` or `landscape`). Games accept an optional `platform`. Other categories combine multiple image sources |
+| `GET` / `POST` / `DELETE` | `/api/cover-batch` | Check, start or stop a task · `orientation` = `landscape` / `portrait` / `both`, `includeShared` = `false` |
 | `POST` | `/api/cover-import` | Download a remote image into `server/uploads` |
 
 Create and update requests use `multipart/form-data`. Regular fields are `date`, `title`, `category`, `price`, `played`, `source` and `description`.
+
+### Fill missing covers
+
+Select **Fill covers** in the top bar, choose landscape, portrait or both, review the count and start. This includes every category in your account, even records hidden by filters. Slots sharing another image are skipped unless you opt in. Existing files are kept.
+
+Each empty slot gets the first result from the same search used in the record editor. Record titles are sent to the relevant image providers. If the original is unavailable, Playlog tries only that image’s preview. Check the task summary for missing results and failed downloads. You can replace inaccurate matches in the editor.
+
+Closing the dialog or refreshing the page leaves the task running. Stopping keeps saved images. If the server restarts, run the task again to fill the remaining slots.
 
 ### Portrait and landscape covers
 
@@ -138,6 +147,7 @@ playlog/
 │  ├─ accounts.js       # Login, sessions and member management
 │  ├─ library.js        # Per-user SQLite and private uploads
 │  ├─ records.js        # Record conversion, filters and summary calculations
+│  ├─ coverBatch.js     # Per-account cover queue
 │  ├─ coverFiles.js     # Cover storage and migration
 │  ├─ gameCovers.js     # Steam search and artwork deduplication
 │  ├─ consoleCovers.js  # Console matching, community galleries and combined results
@@ -152,6 +162,7 @@ playlog/
 │  ├─ App.tsx           # Timeline, filters, details and editor
 │  ├─ timelinePosition.ts # Keep the visible row in place during updates
 │  ├─ RecordDialog.tsx  # Record dialogs and local image previews
+│  ├─ CoverBatch.tsx    # Batch options, progress and results
 │  ├─ CoverEditor.tsx   # Cover uploads, search and sharing
 │  ├─ ThemeShop.tsx     # Theme selection
 │  ├─ usePreferences.ts # Migrate browser settings and save changes

@@ -27,7 +27,8 @@ export function createApp({ base = home, search = searchCovers, download = downl
     const source = new Database(legacy, { readonly: true })
     try { source.prepare('VACUUM INTO ?').run(backup) } finally { source.close() }
   }
-  const accounts = installAccounts(app, dataDir)
+  const libraries = new Map()
+  const accounts = installAccounts(app, dataDir, (id) => libraries.get(id)?.batch.cancel())
   app.get('/api/cover-search', async (req, res) => {
     const query = String(req.query.query || '').trim()
     const category = String(req.query.category || 'game')
@@ -40,7 +41,6 @@ export function createApp({ base = home, search = searchCovers, download = downl
     catch { res.status(502).json({ message: 'Cover search failed' }) }
   })
 
-  const libraries = new Map()
   app.use((req, res, next) => {
     if (!req.user || !/^\/(?:api|uploads)\//i.test(req.path)) return next()
     const { id } = req.user
@@ -56,6 +56,7 @@ export function createApp({ base = home, search = searchCovers, download = downl
     res.once('close', () => {
       if (--library.busy === 0) {
         library.timer = setTimeout(() => {
+          if (library.batch.running()) return library.timer.refresh()
           library.close()
           libraries.delete(id)
         }, 5 * 60_000)

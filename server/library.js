@@ -2,6 +2,7 @@ import { listItems, parseBody, summarize, toItem } from './records.js'
 import { migrateCovers, readCovers } from './coverFiles.js'
 import { createPreferences } from './preferences.js'
 import { imageLimit } from './coverDownload.js'
+import { installCoverBatch } from './coverBatch.js'
 import { randomUUID } from 'node:crypto'
 import express from 'express'
 import multer from 'multer'
@@ -9,7 +10,7 @@ import Database from 'better-sqlite3'
 import path from 'node:path'
 import fs from 'node:fs'
 
-export function createLibrary(dataDir, uploadDir, { download }) {
+export function createLibrary(dataDir, uploadDir, { search, download }) {
   fs.mkdirSync(dataDir, { recursive: true })
   fs.mkdirSync(uploadDir, { recursive: true })
   const app = express.Router()
@@ -41,6 +42,7 @@ export function createLibrary(dataDir, uploadDir, { download }) {
   `)
 
   migrateCovers(database, uploadDir)
+  const batch = installCoverBatch(app, database, uploadDir, { search, download })
 
   const builtinCategories = [
     { id: 'game', name: '游戏' },
@@ -196,5 +198,5 @@ export function createLibrary(dataDir, uploadDir, { download }) {
     const rows = database.prepare('SELECT category, price, played FROM items').all()
     response.json(summarize(rows))
   })
-  return { router: app, close: () => database.close() }
+  return { router: app, batch, close() { batch.cancel(); database.close() } }
 }

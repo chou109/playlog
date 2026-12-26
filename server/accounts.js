@@ -11,7 +11,7 @@ const cookie = 'playlog_session'
 const cookieOptions = (req) => ({ path: '/', httpOnly: true, secure: req.secure, sameSite: 'lax' })
 const error = (res, status, code) => res.status(status).json({ message: code })
 
-export function installAccounts(app, dataDir) {
+export function installAccounts(app, dataDir, onDisable) {
   const db = new Database(path.join(dataDir, 'accounts.db'))
   db.pragma('journal_mode = WAL')
   db.exec(`
@@ -111,7 +111,10 @@ export function installAccounts(app, dataDir) {
     if (id === 'owner' || typeof req.body?.disabled !== 'boolean') return error(res, 400, 'bad_request')
     const result = db.prepare('UPDATE users SET disabled = ? WHERE id = ?').run(Number(req.body.disabled), id)
     if (!result.changes) return error(res, 404, 'not_found')
-    if (req.body.disabled) db.prepare('DELETE FROM sessions WHERE user_id = ?').run(id)
+    if (req.body.disabled) {
+      db.prepare('DELETE FROM sessions WHERE user_id = ?').run(id)
+      onDisable(id)
+    }
     return res.sendStatus(204)
   })
   return db
