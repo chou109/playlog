@@ -76,6 +76,10 @@ export function createApp({ base = home, search = searchCovers, download = downl
   app.use(['/api', '/uploads'], (_req, res) => res.sendStatus(404))
 
   if (fs.existsSync(distDir)) {
+    app.use((_req, res, next) => {
+      res.set('Content-Security-Policy', "frame-ancestors 'self'")
+      next()
+    })
     app.use(express.static(distDir))
     app.get('/{*path}', (_req, res) => res.sendFile(path.join(distDir, 'index.html')))
   }

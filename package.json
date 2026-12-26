@@ -9,7 +9,7 @@
     "setup": "node server/ownerSetup.js",
     "build": "tsc -b && vite build",
     "lint": "oxlint",
-    "test": "node --import tsx --test server/records.test.js server/gameCovers.test.js server/consoleCovers.test.js server/coverFiles.test.js server/preferences.test.js server/productCovers.test.js tests/timelinePosition.test.js tests/coverImport.test.js tests/accounts.test.js tests/coverBatch.test.js",
+    "test": "node --import tsx --test server/records.test.js server/gameCovers.test.js server/consoleCovers.test.js server/coverFiles.test.js server/preferences.test.js server/productCovers.test.js tests/timelinePosition.test.js tests/coverImport.test.js tests/accounts.test.js tests/coverBatch.test.js tests/privateFiles.test.js",
     "preview": "vite preview",
     "start": "tsx server/index.js"
   },
