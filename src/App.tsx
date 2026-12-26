@@ -1,9 +1,10 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import type { ChangeEvent, CSSProperties, FormEvent, MouseEvent, PointerEvent } from 'react'
 import type { Category, TimelineItem } from './data/seed'
 import { addCategory, getSummary, listCategories, listItems, removeItem, saveItem } from './api'
 import type { CategoryOption, CoverOrientation, Preferences, Summary } from './api'
 import { usePreferences } from './usePreferences'
+import { captureTimelinePosition } from './timelinePosition'
 import './App.css'
 import { ThemeShop } from './ThemeShop'
 import { FilePreview, RecordDialog } from './RecordDialog'
@@ -133,7 +134,7 @@ function Cover({ item, orientation, size = 'normal' }: { item: TimelineItem; ori
   const image = orientation === 'portrait' ? item.portraitCover : item.landscapeCover
   const source = image || (item.shareCover && (item.portraitCover || item.landscapeCover))
   const status = item.category === 'game' ? (item.played ? ' cover-played' : ' cover-unplayed') : ''
-  return <div className={`cover cover-${size}${status}`} aria-hidden="true">
+  return <div className={`cover cover-${size}${status}`} data-product={item.category !== 'game' || undefined} aria-hidden="true">
     {source ? <img src={source} alt="" className={image ? undefined : 'shared-cover'} /> : <>
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
         <path d={coverIcons[item.category] ?? 'M12 2l10 6-10 6L2 8ZM2 12l10 6 10-6M2 16l10 6 10-6'} />
@@ -191,14 +192,16 @@ function App({ initial }: { initial: Preferences }) {
   const [addingCategory, setAddingCategory] = useState(false)
   const [newCategoryName, setNewCategoryName] = useState('')
   const [loading, setLoading] = useState(true)
+  const readingOffset = useRef<(() => number) | null>(null)
   const [error, setError] = useState(false)
   const t = { ...copy[language], ...extraCopy[language] }
   const backlog = summary.games ? Math.round(summary.unplayed / summary.games * 100) : 0
 
-  const load = useCallback(async () => {
-    setLoading(true)
+  const load = useCallback(async (keepPosition = false) => {
+    if (!keepPosition) setLoading(true)
     try {
       const [nextItems, nextSummary, nextCategories] = await Promise.all([listItems({ search, category, played: playedFilter }), getSummary(), listCategories()])
+      if (keepPosition) readingOffset.current = captureTimelinePosition()
       setItems(nextItems)
       setSummary(nextSummary)
       setCategoryOptions(nextCategories)
@@ -207,7 +210,12 @@ function App({ initial }: { initial: Preferences }) {
     } catch { setError(true) } finally { setLoading(false) }
   }, [search, category, playedFilter, updatePreferences])
 
-  useEffect(() => { void Promise.resolve().then(load) }, [load])
+  useEffect(() => { void Promise.resolve().then(() => load()) }, [load])
+  useLayoutEffect(() => {
+    const offset = readingOffset.current?.()
+    readingOffset.current = null
+    if (offset) window.scrollBy(0, offset)
+  }, [items])
 
   const months = useMemo(() => {
     const groups: Record<string, TimelineItem[]> = {}
@@ -247,7 +255,7 @@ function App({ initial }: { initial: Preferences }) {
       const saved = await saveItem({ ...draft, title: draft.title.trim(), price: Number(draft.price) || 0 })
       closeForm()
       setSelected(saved)
-      await load()
+      await load(true)
     } catch { setDialogError(language === 'zh' ? '记录未保存，请检查连接后重试。' : 'Could not save the record. Check your connection and try again.') }
   }
 
@@ -258,13 +266,13 @@ function App({ initial }: { initial: Preferences }) {
       setConfirmingDelete(false)
       setSelected(null)
       setDialogError('')
-      await load()
+      await load(true)
     } catch { setDialogError(language === 'zh' ? '删除失败，请重试。' : 'Could not delete this record. Try again.') }
   }
 
   const togglePlayed = async () => {
     if (selected?.category !== 'game') return
-    try { const saved = await saveItem({ ...selected, played: !selected.played, source: selected.source || '', description: selected.description || '' }); setSelected(saved); await load() } catch { setError(true) }
+    try { const saved = await saveItem({ ...selected, played: !selected.played, source: selected.source || '', description: selected.description || '' }); setSelected(saved); await load(true) } catch { setError(true) }
   }
 
   const uploadGallery = (event: ChangeEvent<HTMLInputElement>) => { const files = Array.from(event.target.files || []); if (files.length) updateDraft('galleryFiles', [...(draft?.galleryFiles || []), ...files]) }

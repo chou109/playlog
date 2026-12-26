@@ -75,7 +75,7 @@ After the build, Express serves the frontend from `dist` and continues to expose
 | `POST` | `/api/categories` | Create a custom type |
 | `GET` | `/api/preferences` | Read the library’s display preferences |
 | `PATCH` | `/api/preferences` | Submit changed fields as JSON. Add `?initialize=true` to fill only missing fields |
-| `GET` | `/api/cover-search` | Pass `query`, `category` and `orientation` (`portrait` or `landscape`). Games accept an optional `platform`. Other categories use Openverse |
+| `GET` | `/api/cover-search` | Pass `query`, `category` and `orientation` (`portrait` or `landscape`). Games accept an optional `platform`. Other categories combine multiple image sources |
 | `POST` | `/api/cover-import` | Download a remote image into `server/uploads` |
 
 Create and update requests use `multipart/form-data`. Regular fields are `date`, `title`, `category`, `price`, `played`, `source` and `description`.
@@ -96,6 +96,12 @@ Playlog recognizes common aliases, abbreviations and edition suffixes. For unfam
 
 Nintendo and LaunchBox work without API keys. Set `STEAMGRIDDB_API_KEY` to include SteamGridDB in automatic and console searches. Server-side searches and image imports respect `HTTPS_PROXY`, `HTTP_PROXY` and `NO_PROXY`. Restart the server after changing these variables.
 
+### Images for consoles, peripherals and subscriptions
+
+Try “Switch 2”, “Switch OLED”, “Switch Pro Controller” or “XGP” in the matching category. Playlog searches Wikimedia Commons, Openverse and Bing Images. It also checks Nintendo’s product catalog for landscape Switch images and the Microsoft Store for Game Pass artwork. Each search returns up to eight distinct images.
+
+If one source times out or rate-limits requests, the others can still return results. After HTTP 429, Playlog pauses requests to that source for the `Retry-After` interval, or 60 seconds by default. If the original download fails, Playlog tries the same image’s preview when available and warns you about the lower resolution.
+
 ### Preferences across devices
 
 Open the same Playlog server on another device to load your settings. Refresh an existing tab to pick up changes. On the first visit to the home page after an upgrade, your old browser settings fill in missing fields only. Independent installations with separate SQLite databases do not sync automatically.
@@ -106,7 +112,7 @@ The repository is seeded with the supplied game list plus separate entries for X
 
 The initial library contains 137 entries, including 134 games, two consoles and one subscription. The backlog percentage is the share of games you have yet to play. It reads 0% if you have no games. Only games include a `played` field in API responses or appear in results filtered by play status.
 
-Search and filters update the month list and subtotals. Total spent always covers the entire library. Jumping to a month preserves its expanded or collapsed state.
+Search and filters update the month list and subtotals. Total spent always covers the entire library. Jumping to a month preserves its expanded or collapsed state. The timeline keeps your place when you save an entry, replace a cover or change a game’s play status.
 
 ## Project structure
 
@@ -118,6 +124,7 @@ playlog/
 │  ├─ coverFiles.js     # Cover storage and migration
 │  ├─ gameCovers.js     # Steam search and artwork deduplication
 │  ├─ consoleCovers.js  # Console matching, community galleries and combined results
+│  ├─ productCovers.js  # Non-game image search, deduplication and rate limits
 │  ├─ preferences.js    # SQLite preference validation and partial updates
 │  ├─ gameAliases.js    # Original titles, Chinese names and abbreviations
 │  ├─ data/             # Runtime SQLite database
@@ -126,6 +133,7 @@ playlog/
 │  ├─ data/seed.ts      # Initial library seed
 │  ├─ api.ts            # Frontend API client
 │  ├─ App.tsx           # Timeline, filters, details and editor
+│  ├─ timelinePosition.ts # Keep the visible row in place during updates
 │  ├─ RecordDialog.tsx  # Record dialogs and local image previews
 │  ├─ CoverEditor.tsx   # Cover uploads, search and sharing
 │  ├─ ThemeShop.tsx     # Theme selection
@@ -148,7 +156,7 @@ npm run dev       # Start frontend and API together
 npm run server    # Start the API only
 npm run build     # Type-check and build the frontend
 npm run lint      # Run oxlint
-npm test          # Test records, totals, cover search and preference migration
+npm test          # Test records, totals, cover search and import, scroll position and preferences
 npm start         # Start the built application
 ```
 

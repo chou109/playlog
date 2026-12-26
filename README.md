@@ -75,7 +75,7 @@ npm start
 | `POST` | `/api/categories` | 创建自定义类型 |
 | `GET` | `/api/preferences` | 读取当前账本的显示偏好 |
 | `PATCH` | `/api/preferences` | 用 JSON 提交变更字段。`?initialize=true` 只补充尚未保存的字段 |
-| `GET` | `/api/cover-search` | 传入 `query`、`category` 和 `orientation`（`portrait` 或 `landscape`）。游戏可选 `platform`，其他分类使用 Openverse |
+| `GET` | `/api/cover-search` | 传入 `query`、`category` 和 `orientation`（`portrait` 或 `landscape`）。游戏可选 `platform`，其他分类自动合并多个来源 |
 | `POST` | `/api/cover-import` | 下载远程图片并保存到 `server/uploads` |
 
 创建和更新接口使用 `multipart/form-data`。普通字段包括 `date`、`title`、`category`、`price`、`played`、`source` 和 `description`。
@@ -96,6 +96,12 @@ npm start
 
 任天堂和 LaunchBox 无需密钥。配置 `STEAMGRIDDB_API_KEY` 后，自动搜索和主机平台搜索还会合并 SteamGridDB 候选。服务端搜索和图片导入会读取 `HTTPS_PROXY`、`HTTP_PROXY` 和 `NO_PROXY` 环境变量，更改后需重启服务。
 
+### 游戏机、外设和订阅图片
+
+在对应分类中搜索「Switch 2」「Switch OLED」「Switch Pro 手柄」或「XGP」，可以从 Wikimedia Commons、Openverse 和 Bing 图片中选择。Switch 系列横图还会查询任天堂产品目录，Game Pass 会查询 Microsoft Store。每次最多显示 8 张去重后的图片。
+
+某个来源超时或限流时，其他来源的结果仍可用。收到 HTTP 429 后，服务端会按 `Retry-After` 暂停请求该来源，缺省为 60 秒。原图下载失败时，若有同一张图的预览版，游迹册会尝试导入并提示分辨率可能较低。
+
 ### 跨设备偏好
 
 在另一台设备上打开同一个 Playlog 服务即可读取最新设置。已经打开的页面刷新后生效。升级后首次打开首页时，旧浏览器里的设置只会补齐数据库中缺少的字段。不同设备各自运行的独立 SQLite 数据库不会自动同步。
@@ -106,7 +112,7 @@ npm start
 
 首次启动会向 SQLite 导入 137 条记录，其中有 134 款游戏、2 台游戏机和 1 项订阅。未玩比例按「未玩游戏数 ÷ 游戏数」计算，没有游戏时显示 0%。只有游戏返回 `played` 字段，按游玩状态筛选也只会返回游戏。
 
-搜索或筛选时，定位条和月份小计跟随结果更新，顶部累计支出始终统计全部记录。跳转月份会保留当前折叠状态。
+搜索或筛选时，定位条和月份小计跟随结果更新，顶部累计支出始终统计全部记录。跳转月份会保留当前折叠状态。保存记录、更换封面或切换游玩状态后，时间轴会保留当前浏览位置。
 
 ## 项目结构
 
@@ -118,6 +124,7 @@ playlog/
 │  ├─ coverFiles.js     # 双封面存储和旧记录迁移
 │  ├─ gameCovers.js     # Steam 封面查询与去重
 │  ├─ consoleCovers.js  # 主机平台匹配、社区图库与多来源合并
+│  ├─ productCovers.js  # 非游戏图片搜索、去重与限流处理
 │  ├─ preferences.js    # SQLite 偏好校验和增量保存
 │  ├─ gameAliases.js    # 游戏原名、中文名和简称
 │  ├─ data/             # 运行时生成的 SQLite 数据库
@@ -126,6 +133,7 @@ playlog/
 │  ├─ data/seed.ts      # 首次启动的初始清单
 │  ├─ api.ts            # 前端 API 客户端
 │  ├─ App.tsx           # 时间轴、筛选、详情和编辑表单
+│  ├─ timelinePosition.ts # 更新记录时保留浏览位置
 │  ├─ RecordDialog.tsx  # 记录弹窗与本地图片预览
 │  ├─ CoverEditor.tsx   # 分版式上传、搜索和共用
 │  ├─ ThemeShop.tsx     # 主题选择
@@ -148,7 +156,7 @@ npm run dev       # 同时启动前端和 API
 npm run server    # 只启动 API
 npm run build     # 类型检查并构建前端
 npm run lint      # 运行 oxlint
-npm test          # 验证记录、统计、封面搜索与偏好迁移
+npm test          # 验证记录、统计、封面搜索与导入、浏览位置和偏好迁移
 npm start         # 使用已构建的 dist 启动服务
 ```
 

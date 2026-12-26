@@ -1,5 +1,6 @@
 import { listItems, parseBody, summarize, toItem } from './records.js'
 import { searchGameCovers } from './consoleCovers.js'
+import { createProductSearch } from './productCovers.js'
 import { migrateCovers, readCovers } from './coverFiles.js'
 import { createPreferences } from './preferences.js'
 import { EnvHttpProxyAgent, fetch } from 'undici'
@@ -107,7 +108,7 @@ const fetchText = async (url) => {
   return response.text()
 }
 
-const getCoverOrientation = (width, height) => Number(width) > Number(height) ? 'landscape' : 'portrait'
+const searchProductCovers = createProductSearch(fetchCover)
 
 const searchSteamGridDb = async (query, orientation) => {
   const apiKey = process.env.STEAMGRIDDB_API_KEY
@@ -126,30 +127,6 @@ const searchSteamGridDb = async (query, orientation) => {
     url: grid.url,
     thumbnail: grid.thumb || grid.url,
     provider: 'SteamGridDB',
-  }))
-}
-
-const searchOpenverseCovers = async (query, category, orientation) => {
-  const hints = { console: 'game console', peripheral: 'gaming peripheral', subscription: 'subscription service', game: 'video game' }
-  const fetchResults = async (term) => {
-    const url = new URL('https://api.openverse.org/v1/images/')
-    url.searchParams.set('q', term)
-    url.searchParams.set('aspect_ratio', orientation === 'portrait' ? 'tall' : 'wide')
-    url.searchParams.set('page_size', '12')
-    return fetchJson(url)
-  }
-  const firstResult = await fetchResults(query)
-  const result = firstResult.results?.length ? firstResult : await fetchResults(`${query} ${hints[category] || ''}`.trim())
-  return (result.results || []).filter((image) => {
-    if (!image.width || !image.height) return true
-    return getCoverOrientation(image.width, image.height) === orientation
-  }).slice(0, 8).map((image) => ({
-    id: `openverse-${image.id}`,
-    title: image.title || query,
-    url: image.url,
-    thumbnail: image.thumbnail || image.url,
-    provider: `Openverse · ${image.source || image.provider || 'image'}`,
-    attribution: image.attribution || '',
   }))
 }
 
@@ -205,7 +182,7 @@ app.get('/api/cover-search', async (request, response) => {
         fetchJson, fetchText, searchGrid: process.env.STEAMGRIDDB_API_KEY ? searchSteamGridDb : undefined,
       }))
     }
-    return response.json(await searchOpenverseCovers(query, category, orientation))
+    return response.json(await searchProductCovers(query, category, orientation))
   } catch (error) {
     return response.status(502).json({ message: error instanceof Error ? error.message : 'Cover search failed' })
   }
@@ -221,6 +198,10 @@ app.post('/api/cover-import', async (request, response) => {
     if (!remote.ok) return response.status(502).json({ message: `Image download failed with ${remote.status}` })
     const contentType = remote.headers.get('content-type') || ''
     if (!contentType.startsWith('image/')) return response.status(415).json({ message: 'The selected URL is not an image' })
+    if (Number(remote.headers.get('content-length')) > 10 * 1024 * 1024) {
+      await remote.body?.cancel()
+      return response.status(413).json({ message: 'Image is larger than 10 MB' })
+    }
     const buffer = Buffer.from(await remote.arrayBuffer())
     if (buffer.byteLength > 10 * 1024 * 1024) return response.status(413).json({ message: 'Image is larger than 10 MB' })
     const filename = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}${getImageExtension(contentType, remoteUrl)}`

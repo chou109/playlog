@@ -75,12 +75,19 @@ export const searchCovers = (query: string, category: string, orientation: Cover
   return requestJson<CoverSearchResult[]>(`/api/cover-search?${params}`, { signal })
 }
 
-export const importCover = (url: string, signal?: AbortSignal) => requestJson<{ path: string }>('/api/cover-import', {
-  method: 'POST',
-  signal,
-  headers: { 'Content-Type': 'application/json' },
-  body: JSON.stringify({ url }),
-})
+export async function importCover(url: string, signal?: AbortSignal, thumbnail?: string) {
+  const download = (src: string) => requestJson<{ path: string }>('/api/cover-import', {
+    method: 'POST', signal,
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ url: src }),
+  })
+  try {
+    return { ...await download(url), preview: false }
+  } catch (error) {
+    if (signal?.aborted || !thumbnail || thumbnail === url) throw error
+    return { ...await download(thumbnail), preview: true }
+  }
+}
 
 export const saveItem = (item: ItemInput) => {
   const form = new FormData()

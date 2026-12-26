@@ -21,6 +21,7 @@ const copy = {
     box: '盒装封面', poster: '海报', artwork: '背景图', platform: '搜索平台', auto: '自动匹配',
     empty: '没有匹配的封面，试试切换平台或输入游戏原名。',
     emptyImage: '未找到图片，试试其他关键词。',
+    previewOnly: '原图暂时无法下载，已导入同一张图的预览版，分辨率可能较低。',
     searchError: '封面服务连接失败，请检查网络或代理后重试。', importError: '图片导入失败，请检查图片地址或网络后重试。',
   },
   en: {
@@ -32,11 +33,13 @@ const copy = {
     box: 'Box art', poster: 'Poster', artwork: 'Background', platform: 'Search platform', auto: 'Auto',
     empty: 'No covers found. Try another platform or the original title.',
     emptyImage: 'No images found. Try different keywords.',
+    previewOnly: 'The original was unavailable. The preview was imported instead and may have a lower resolution.',
     searchError: 'Could not reach the cover service. Check your connection or proxy and try again.',
     importError: 'Could not import the image. Check the URL or your connection and try again.',
   },
 }
 const modes = ['portrait', 'landscape'] as const
+const scrollWithinDialog = { block: 'nearest', container: 'nearest' } as const
 const fields = { portrait: 'portraitCover', landscape: 'landscapeCover' } as const
 const platforms = { switch: 'Switch', playstation: 'PlayStation', xbox: 'Xbox', steam: 'Steam', launchbox: 'LaunchBox' }
 const regions: Record<string, string> = {
@@ -60,6 +63,7 @@ export function CoverEditor({ language, draft, onChange, onImporting }: Props) {
   const [results, setResults] = useState<CoverSearchResult[] | null>(null)
   const [searching, setSearching] = useState(false)
   const [importing, setImporting] = useState<CoverOrientation | null>(null)
+  const [previewOnly, setPreviewOnly] = useState(false)
   const [error, setError] = useState('')
   const request = useRef<AbortController | null>(null)
   const panel = useRef<HTMLDivElement>(null)
@@ -67,7 +71,7 @@ export function CoverEditor({ language, draft, onChange, onImporting }: Props) {
 
   useEffect(() => () => request.current?.abort(), [])
   useEffect(() => {
-    if (mode) panel.current?.scrollIntoView({ block: 'nearest' })
+    if (mode) panel.current?.scrollIntoView(scrollWithinDialog)
   }, [mode, results, error])
 
   const resetSearch = () => {
@@ -77,12 +81,13 @@ export function CoverEditor({ language, draft, onChange, onImporting }: Props) {
     setError('')
   }
   const changeCover = (target: CoverOrientation, image: string | File) => {
+    setPreviewOnly(false)
     const next = { portraitCover, landscapeCover, [fields[target]]: image }
     onChange({ ...next, shareCover: shareCover && Boolean(next.portraitCover) !== Boolean(next.landscapeCover) })
     resetSearch()
     setMode(null)
     setUrls((current) => ({ ...current, [target]: '' }))
-    slots.current?.scrollIntoView({ block: 'nearest' })
+    if (mode) slots.current?.scrollIntoView(scrollWithinDialog)
   }
   const search = async (target: CoverOrientation, term: string, selected = platform) => {
     resetSearch()
@@ -102,7 +107,7 @@ export function CoverEditor({ language, draft, onChange, onImporting }: Props) {
       if (!controller.signal.aborted) setSearching(false)
     }
   }
-  const download = async (target: CoverOrientation, url: string) => {
+  const download = async (target: CoverOrientation, url: string, thumbnail?: string) => {
     if (!url.trim() || importing) return
     request.current?.abort()
     const controller = new AbortController()
@@ -112,8 +117,11 @@ export function CoverEditor({ language, draft, onChange, onImporting }: Props) {
     setImporting(target)
     onImporting(true)
     try {
-      const imported = await importCover(url.trim(), controller.signal)
-      if (!controller.signal.aborted) changeCover(target, imported.path)
+      const imported = await importCover(url.trim(), controller.signal, draft.category === 'game' ? undefined : thumbnail)
+      if (!controller.signal.aborted) {
+        changeCover(target, imported.path)
+        setPreviewOnly(imported.preview)
+      }
     } catch {
       if (!controller.signal.aborted) setError(t.importError)
     } finally {
@@ -122,7 +130,7 @@ export function CoverEditor({ language, draft, onChange, onImporting }: Props) {
     }
   }
 
-  return <div className="cover-editor">
+  return <div className="cover-editor" data-product={draft.category !== 'game' || undefined}>
     <div className="cover-slots" ref={slots}>
       {modes.map((target) => {
         const own = draft[fields[target]]
@@ -177,15 +185,20 @@ export function CoverEditor({ language, draft, onChange, onImporting }: Props) {
       {results?.length ? <>
         <p className="cover-search-note">{t.note}</p>
         <div className="cover-result-grid" data-orientation={mode} role="group" aria-label={t[mode]}>
-          {results.map((result) => <button type="button" className="cover-result" key={result.id} disabled={!!importing} onClick={() => void download(mode, result.url)}>
-            <img src={result.thumbnail || result.url} alt="" />
-            <span>{result.title}</span>
+          {results.map((result) => <button type="button" className="cover-result" key={result.id} disabled={!!importing} onClick={() => void download(mode, result.url, result.thumbnail)}>
+            <img src={result.thumbnail || result.url} alt="" onError={({ currentTarget }) => {
+              if (draft.category === 'game') return
+              if (currentTarget.getAttribute('src') !== result.url) currentTarget.src = result.url
+              else setResults((current) => current?.filter((item) => item !== result) ?? null)
+            }} />
+            <span title={result.title}>{result.title}</span>
             <small>{[result.provider, result.variant && t[result.variant], result.region && (language === 'zh' ? regions[result.region] || result.region : result.region)].filter(Boolean).join(' · ')}</small>
           </button>)}
         </div>
       </> : results && !error && <p className="muted-text" role="status">{draft.category === 'game' ? t.empty : t.emptyImage}</p>}
     </div>}
     {importing && <p className="cover-search-note" role="status">{t.importing}</p>}
+    {previewOnly && <p className="cover-search-note" role="status">{t.previewOnly}</p>}
     {error && <p className="cover-search-error" role="alert">{error}</p>}
   </div>
 }
