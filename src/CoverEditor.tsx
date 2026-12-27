@@ -20,7 +20,8 @@ const copy = {
     hint: '按名称搜索游戏或图片', searching: '正在搜索…', results: '搜索结果', close: '关闭搜索',
     note: '点击封面导入当前版式，保存记录后生效。', library: '库封面', store: '商店封面', header: '横幅',
     box: '盒装封面', poster: '海报', artwork: '背景图', platform: '搜索平台', auto: '自动匹配',
-    empty: '没有匹配的封面，试试切换平台或输入游戏原名。',
+    reconstructed: '修复版盒绘', titleScreen: '标题画面', related: '相关候选，请核对游戏名和平台后选图。',
+    empty: '没有找到这个版式的封面，试试系列名、副标题或其他平台。',
     emptyImage: '未找到图片，试试其他关键词。',
     previewOnly: '原图暂时无法下载，已导入同一张图的预览版，分辨率可能较低。',
     searchError: '封面服务连接失败，请检查网络或代理后重试。', importError: '图片导入失败，请检查图片地址或网络后重试。',
@@ -32,7 +33,8 @@ const copy = {
     hint: 'Search for a game or image by name', searching: 'Searching…', results: 'Search results', close: 'Close search',
     note: 'Select a cover for this layout. Save the record to apply it.', library: 'Library', store: 'Store', header: 'Banner',
     box: 'Box art', poster: 'Poster', artwork: 'Background', platform: 'Search platform', auto: 'Auto',
-    empty: 'No covers found. Try another platform or the original title.',
+    reconstructed: 'Reconstructed box', titleScreen: 'Title screen', related: 'Related results. Check the title and platform before choosing.',
+    empty: 'No covers for this layout. Try a series name, subtitle or another platform.',
     emptyImage: 'No images found. Try different keywords.',
     previewOnly: 'The original was unavailable. The preview was imported instead and may have a lower resolution.',
     searchError: 'Could not reach the cover service. Check your connection or proxy and try again.',
@@ -42,7 +44,7 @@ const copy = {
 const modes = ['portrait', 'landscape'] as const
 const scrollWithinDialog = { block: 'nearest', container: 'nearest' } as const
 const fields = { portrait: 'portraitCover', landscape: 'landscapeCover' } as const
-const platforms = { switch: 'Switch', playstation: 'PlayStation', xbox: 'Xbox', steam: 'Steam', launchbox: 'LaunchBox' }
+const platforms = { switch: 'Switch / Switch 2', playstation: 'PlayStation', xbox: 'Xbox', steam: 'Steam', launchbox: 'LaunchBox' }
 const regions: Record<string, string> = {
   'North America': '北美', Europe: '欧洲', Japan: '日本', Germany: '德国', China: '中国', Australia: '澳大利亚',
   Canada: '加拿大', World: '全球', 'The Netherlands': '荷兰', Korea: '韩国', Brazil: '巴西', France: '法国',
@@ -95,7 +97,7 @@ export function CoverEditor({ language, draft, onChange, onImporting }: Props) {
     setSearching(true)
     try {
       const provider = selected === 'auto' && hint ? hint : selected
-      const covers = await searchCovers(term.trim(), draft.category, target, provider, controller.signal)
+      const covers = await searchCovers(term.trim(), draft.category, target, provider, controller.signal, draft.title.trim())
       if (!controller.signal.aborted) setResults(covers)
     } catch {
       if (!controller.signal.aborted) setError(t.searchError)
@@ -113,7 +115,7 @@ export function CoverEditor({ language, draft, onChange, onImporting }: Props) {
     setImporting(target)
     onImporting(true)
     try {
-      const imported = await importCover(url.trim(), controller.signal, draft.category === 'game' ? undefined : thumbnail)
+      const imported = await importCover(url.trim(), controller.signal, thumbnail)
       if (!controller.signal.aborted) {
         changeCover(target, imported.path)
         setPreviewOnly(imported.preview)
@@ -179,13 +181,12 @@ export function CoverEditor({ language, draft, onChange, onImporting }: Props) {
         <button type="button" className="primary-button" disabled={searching || !!importing || !query.trim()} onClick={() => void search(mode, query)}>{searching ? t.searching : t.search}</button>
       </div>
       {results?.length ? <>
-        <p className="cover-search-note">{t.note}</p>
+        <p className="cover-search-note" role="status">{results.some((item) => item.manualOnly) ? t.related : t.note}</p>
         <div className="cover-result-grid" data-orientation={mode} role="group" aria-label={t[mode]}>
           {results.map((result) => <button type="button" className="cover-result" key={result.id} disabled={!!importing} onClick={() => void download(mode, result.url, result.thumbnail)}>
             <img src={result.thumbnail || result.url} alt="" onError={({ currentTarget }) => {
-              if (draft.category === 'game') return
               if (currentTarget.getAttribute('src') !== result.url) currentTarget.src = result.url
-              else setResults((current) => current?.filter((item) => item !== result) ?? null)
+              else if (draft.category !== 'game') setResults((current) => current?.filter((item) => item !== result) ?? null)
             }} />
             <span title={result.title}>{result.title}</span>
             <small>{[result.provider, result.variant && t[result.variant], result.region && (language === 'zh' ? regions[result.region] || result.region : result.region)].filter(Boolean).join(' · ')}</small>

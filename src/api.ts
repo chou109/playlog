@@ -35,7 +35,8 @@ export type CoverSearchResult = {
   url: string
   thumbnail: string
   provider: string
-  variant?: 'library' | 'store' | 'header' | 'box' | 'poster' | 'artwork'
+  variant?: 'library' | 'store' | 'header' | 'box' | 'poster' | 'artwork' | 'reconstructed' | 'titleScreen'
+  manualOnly?: boolean
   region?: string
   attribution?: string
 }
@@ -98,9 +99,10 @@ export const addCategory = (name: string) => requestJson<CategoryOption>('/api/c
   body: JSON.stringify({ name }),
 })
 
-export const searchCovers = (query: string, category: string, orientation: CoverOrientation, platform: string, signal?: AbortSignal) => {
+export const searchCovers = (query: string, category: string, orientation: CoverOrientation, platform: string, signal?: AbortSignal, preferredTitle?: string) => {
   const params = new URLSearchParams({ query, category, orientation })
   if (category === 'game' && platform !== 'auto') params.set('platform', platform)
+  if (category === 'game' && preferredTitle && preferredTitle !== query) params.set('preferredTitle', preferredTitle)
   return requestJson<CoverSearchResult[]>(`/api/cover-search?${params}`, { signal })
 }
 

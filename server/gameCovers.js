@@ -7,8 +7,11 @@ const edition = /\s*[-–—:]?\s*(?:(?:数字)?(?:豪华|黄金|标准|完全|�
 export const gameSearchTerms = (query) => {
   const name = query.replace(/[™®《》]/g, '').normalize('NFKC').replace(/[’‘]/g, "'").replace(/\s+/g, ' ').trim()
   const base = name.replace(edition, '').trim() || name
+  // Only discard a platform label if it reveals a known game. Keep titles like Nintendo Switch Sports intact.
+  const untagged = base.replace(/(?:^|[\s(【[])(?:(?:Nintendo *)?Switch *2?|NS2?|PS[345]|Xbox|Steam|卡带)(?:$|[\s)】\]])/gi, ' ')
   // Some edition names identify a different game (e.g. Persona 4 Golden).
-  return aliases.get(titleKey(name)) || aliases.get(titleKey(base)) || [...new Set([base, name])].filter(Boolean)
+  return aliases.get(titleKey(name)) || aliases.get(titleKey(base)) || aliases.get(titleKey(untagged))
+    || [...new Set([base, name])].filter(Boolean)
 }
 
 const searchLocale = async (term, orientation, fetchJson) => {

@@ -2,8 +2,17 @@
 export const consoleAliases = {
   switch: [
     ["Luigi's Mansion 3", '路易吉鬼屋3', '路易吉洋楼3', '路易吉洋樓3', '路易基鬼屋3', '路易吉的鬼屋3'],
-    ['The Legend of Zelda: Breath of the Wild', '塞尔达传说：旷野之息', '塞尔达传说：荒野之息', '塞尔达旷野之息', '旷野之息', '荒野之息', 'BOTW'],
-    ['The Legend of Zelda: Tears of the Kingdom', '塞尔达传说：王国之泪', '塞尔达王国之泪', '王国之泪', 'TOTK'],
+    ['Zelda', '塞尔达传说', '塞尔达', '薩爾達傳說', '薩爾達', '塞爾達傳說', '塞爾達', '萨尔达传说', '萨尔达', 'ゼルダの伝説'],
+    ['The Legend of Zelda: Ocarina of Time', '塞尔达传说：时之笛', '塞尔达时之笛', '时之笛', '薩爾達傳說 時之笛', '時之笛', '萨尔达传说 时之笛',
+      '塞爾達傳說 時之笛', '时之笛重制版', '塞尔达传说时之笛重制版', 'ゼルダの伝説 時のオカリナ', '時のオカリナ',
+      'Ocarina of Time', 'Zelda Ocarina of Time', 'OOT', 'Zelda OOT'],
+    ['The Legend of Zelda: Breath of the Wild', '塞尔达传说：旷野之息', '塞尔达传说：荒野之息', '塞尔达旷野之息', '旷野之息', '荒野之息', '薩爾達傳說 曠野之息', '曠野之息', 'Breath of the Wild', 'BOTW'],
+    ['The Legend of Zelda: Tears of the Kingdom', '塞尔达传说：王国之泪', '塞尔达王国之泪', '王国之泪', '薩爾達傳說 王國之淚', '王國之淚', 'Tears of the Kingdom', 'TOTK'],
+    ['The Legend of Zelda: Echoes of Wisdom', '塞尔达传说：智慧的再现', '智慧的再现', '薩爾達傳說 智慧的再現', 'Echoes of Wisdom'],
+    ["The Legend of Zelda: Link's Awakening", '塞尔达传说：织梦岛', '织梦岛', '薩爾達傳說 織夢島', "Link's Awakening"],
+    ['The Legend of Zelda: Skyward Sword HD', '塞尔达传说：御天之剑 HD', '御天之剑HD', '御天之剑', 'Skyward Sword HD'],
+    ['Mario', '马里奥', '马力欧', '瑪利歐'],
+    ['Pokémon', '宝可梦', '寶可夢', 'Pokemon', '精灵宝可梦'],
     ['Super Mario Odyssey', '超级马里奥：奥德赛', '超级马力欧奥德赛', '马里奥奥德赛'],
     ['Super Mario Bros. Wonder', '超级马力欧兄弟 惊奇', '超级马里奥兄弟 惊奇', '马里奥惊奇'],
     ['Unicorn Overlord', '圣兽之王'],
@@ -28,6 +37,7 @@ export const consoleAliases = {
 
 export const gameAliases = [
   ...Object.values(consoleAliases).flat(),
+  ['The Legend of Zelda: Ocarina of Time 3D', '塞尔达传说：时之笛 3D', '时之笛 3D', 'Ocarina of Time 3D', 'OOT 3D'],
   ['Phantom Blade Zero', '影之刃零', '影之刃0'],
   ["Assassin's Creed Shadows", '刺客信条：影', '刺客教条：暗影者'],
   ["Assassin's Creed Black Flag Resynced", '刺客信条：黑旗 记忆重置'],

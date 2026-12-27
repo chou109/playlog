@@ -104,3 +104,136 @@ test('Chinese titles outside the alias list require an exact game match before u
   assert.equal(await search(lookup), 'metroid dread')
   assert.equal(await search(async () => { throw Error('offline') }), query)
 })
+
+const ocarina = 'The Legend of Zelda: Ocarina of Time'
+const wideImage = 'https://www.nintendo.com/eu/16x9_PDP_NSwitch2_Ocarina_image500w.jpg'
+const remake = { title: ocarina, system_names_txt: ['Nintendo Switch 2'], fs_id: 3115664, image_url_h16x9_s: wideImage }
+const original = { ...remake, system_names_txt: ['Nintendo 64'], fs_id: 269536, image_url_h16x9_s: 'https://www.nintendo.com/old.jpg' }
+const other = { ...nintendo, title: 'The Legend of Zelda: Tears of the Kingdom', fs_id: 1576884 }
+
+test('Ocarina aliases resolve to the Switch 2 game and use its 16:9 art even without a 2:1 image', async () => {
+  for (const query of ['塞尔达传说 时之笛', '《塞尔达传说：时之笛》', '薩爾達傳說 時之笛', '时之笛', 'OOT', 'zelda oot',
+    'ocarina of time', 'Zelda: Ocarina of Time', '时之笛（Switch 2）', 'NS2 时之笛', '塞爾達傳說 時之笛', '時のオカリナ']) {
+    assert.equal(gameSearchTerms(query)[0], ocarina, query)
+  }
+  assert.notEqual(gameSearchTerms('时之笛 3D')[0], ocarina)
+  const providers = {
+    fetchJson: async (url) => {
+      assert.equal(url.hostname, 'searching.nintendo-europe.com')
+      assert.equal(url.searchParams.get('q'), ocarina)
+      return { response: { docs: [original, { ...remake, title: ocarina + ' 3D' }, remake, other] } }
+    },
+    fetchText: async () => '',
+  }
+  for (const [name, platform] of [['塞尔达传说 时之笛', 'switch'], ['ocarina of time', 'auto']]) {
+    const result = await searchGameCovers(name, 'landscape', platform, providers)
+    assert.deepEqual(result.map((c) => c.id), ['nintendo-3115664-landscape'])
+    assert.equal(result[0].thumbnail, wideImage)
+    assert.equal(result[0].url, wideImage.replace('_image500w', ''))
+    assert.match(result[0].provider, /Switch 2/)
+    assert.ok(!result[0].manualOnly)
+  }
+  assert.deepEqual(await searchGameCovers('OOT', 'portrait', 'switch', providers), [])
+})
+
+test('series searches look beyond the first 8 documents, prefer the edited title and retain other games', async () => {
+  const providers = {
+    preferredTitle: '塞尔达传说 时之笛',
+    fetchJson: async (url) => {
+      assert.equal(url.searchParams.get('q').toLowerCase(), 'zelda')
+      const docs = [...Array(12).fill(nintendo), original, other, remake]
+      return { response: { docs: docs.slice(0, Number(url.searchParams.get('rows'))) } }
+    },
+    fetchText: async () => '',
+  }
+  for (const name of ['zelda', '塞尔达', '薩爾達傳說']) {
+    const result = await searchGameCovers(name, 'landscape', 'switch', providers)
+    assert.deepEqual(result.map((c) => c.title), [ocarina, other.title])
+    assert.ok(result.every((c) => c.manualOnly))
+  }
+  const unrelated = await searchGameCovers('Luigi’s Mansion 3', 'landscape', 'switch', {
+    ...providers, fetchJson: async () => ({ response: { docs: [remake, nintendo] } }),
+  })
+  assert.deepEqual(unrelated.map((c) => c.title), [title])
+})
+
+test('parallel Switch galleries keep distinct versions, skip incorrect layouts and tolerate a failed gallery', async () => {
+  const providers = {
+    fetchJson: async () => ({ response: { docs: [] } }),
+    fetchText: async (url) => {
+      if (url.includes('/results/')) return card(1, ocarina, 'Nintendo Wii') + card(2, ocarina, 'Nintendo Switch')
+        + card(3, ocarina, 'Nintendo Switch 2') + card(4, ocarina + ' 3D', 'Nintendo 3DS')
+      if (url.endsWith('/2-sample')) return art(20, 'Box - Front - Reconstructed', '415 x 678 PNG')
+        + art(21, 'Screenshot - Gameplay', '900 x 500 PNG')
+      assert.ok(url.endsWith('/3-sample'))
+      return art(30, 'Box - Front', '871 x 1419 PNG') + art(31, 'Fanart - Background', '3840 x 2160 JPEG')
+    },
+  }
+  const result = await searchGameCovers('时之笛', 'portrait', 'switch', providers)
+  assert.deepEqual(result.map((c) => c.id), ['launchbox-30', 'launchbox-20'])
+  assert.match(result[0].provider, /Switch 2/)
+  const landscape = await searchGameCovers('ocarina of time', 'landscape', 'launchbox', {
+    ...providers, fetchText: async (url) => {
+      if (url.endsWith('/2-sample')) throw Error('offline')
+      return providers.fetchText(url)
+    },
+  })
+  assert.deepEqual(landscape.map((c) => c.id), ['launchbox-31'])
+})
+
+test('partial console titles work beyond known aliases, with bounded gallery requests and real result titles', async () => {
+  const galleries = []
+  const results = await searchGameCovers('Mystery Garden', 'landscape', 'playstation', {
+    fetchText: async (url) => {
+      if (url.includes('/results/')) return card(1, 'Garden', 'Sony PlayStation') + card(2, 'Mystery Garden', 'Windows')
+        + Array.from({ length: 9 }, (_, i) => card(10 + i, 'The Mystery Garden ' + i, 'Sony PlayStation 5')).join('')
+      const id = url.match(/(\d+)-sample$/)[1]
+      galleries.push(id)
+      return art(id, 'Banner', '900 x 430 JPEG')
+    },
+  })
+  assert.ok(galleries.length > 1 && galleries.length <= 3)
+  assert.deepEqual(results.map((c) => c.title), galleries.map((id) => 'The Mystery Garden ' + (Number(id) - 10)))
+  assert.ok(results.every((c) => c.manualOnly))
+})
+
+test('partial words can be separated by a subtitle, but a sequel number must match a complete number', async () => {
+  const docs = ['Super Quest: The Lost Castle 2', 'Super Quest: The Lost Castle 20', 'Quest 3'].map((title, i) =>
+    ({ ...nintendo, title, fs_id: i, image_url_h2x1_s: 'https://www.nintendo.com/' + i + '.jpg' }))
+  const providers = { fetchJson: async () => ({ response: { docs } }), fetchText: async () => '' }
+  for (const query of ['Quest Castle 2', 'Castle 2']) {
+    const covers = await searchGameCovers(query, 'landscape', 'switch', providers)
+    assert.deepEqual(covers.map((c) => c.title), [docs[0].title])
+    assert.equal(covers[0].manualOnly, true)
+  }
+})
+
+test('a same-title legacy Nintendo release is labeled and only offered when no native cover matches', async () => {
+  const old = await searchGameCovers('时之笛', 'landscape', 'switch', {
+    fetchJson: async () => ({ response: { docs: [original] } }), fetchText: async () => '',
+  })
+  assert.equal(old[0].provider, 'Nintendo 64')
+  assert.equal(old[0].manualOnly, true)
+})
+
+test('unlisted Chinese games retry subtitle punctuation but never retry a failed catalog request', async () => {
+  const lookup = async (fetchJson) => {
+    const results = await searchGameCovers('密特罗德：生存恐惧', 'portrait', 'launchbox', {
+      fetchJson, fetchText: async (url) => url.includes('/results/')
+        ? card(1, 'Metroid Dread', 'Nintendo Switch') : art(1, 'Box - Front', '800 x 1200 JPEG'),
+    })
+    return results.map((cover) => cover.title)
+  }
+  const terms = []
+  const games = await lookup(async (url) => {
+    const term = url.searchParams.get('search')
+    terms.push(term)
+    return { search: term === '密特罗德 生存恐惧'
+      ? [{ label: 'Metroid Dread', description: '2021 video game', match: { text: term } }] : [] }
+  })
+  assert.deepEqual(terms, ['密特罗德:生存恐惧', '密特罗德 生存恐惧'])
+  assert.deepEqual(games, ['Metroid Dread'])
+  let attempts = 0
+  await lookup(async () => { attempts++; throw Error('rate limited') })
+  assert.equal(attempts, 1)
+})

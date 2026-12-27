@@ -44,8 +44,8 @@ export function installCoverBatch(router, database, uploadDir, { search, downloa
         const platform = category === 'game' ? platformHint(source) || 'auto' : 'auto'
         const [first] = await search(title, category, layout, platform)
         if (signal.aborted) break
-        if (!first) {
-          job.issues.push({ title, layout, reason: 'empty' })
+        if (!first || first.manualOnly) {
+          job.issues.push({ title, layout, reason: first ? 'manual' : 'empty' })
         } else {
           reason = 'download'
           try {

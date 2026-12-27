@@ -41,10 +41,10 @@ const searchSteamGridDb = async (query, orientation) => {
   }))
 }
 
-export function searchCovers(query, category, orientation, platform = 'auto') {
+export function searchCovers(query, category, orientation, platform = 'auto', preferredTitle) {
   if (!query) return []
   if (category !== 'game') return searchProductCovers(query, category, orientation)
   return searchGameCovers(query, orientation, platform, {
-    fetchJson, fetchText, searchGrid: process.env.STEAMGRIDDB_API_KEY ? searchSteamGridDb : undefined,
+    fetchJson, fetchText, preferredTitle, searchGrid: process.env.STEAMGRIDDB_API_KEY ? searchSteamGridDb : undefined,
   })
 }

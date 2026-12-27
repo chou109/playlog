@@ -90,7 +90,7 @@ Requests use a session cookie. Send `X-Playlog` with the current user ID for wri
 | `POST` | `/api/categories` | Create a custom type |
 | `GET` | `/api/preferences` | Read the library’s display preferences |
 | `PATCH` | `/api/preferences` | Submit changed fields as JSON. Add `?initialize=true` to fill only missing fields |
-| `GET` | `/api/cover-search` | Pass `query`, `category` and `orientation` (`portrait` or `landscape`). Games accept an optional `platform`. Other categories combine multiple image sources |
+| `GET` | `/api/cover-search` | Pass `query`, `category` and `orientation` (`portrait` or `landscape`). Games accept an optional `platform` and a `preferredTitle` for ranking only. Other categories combine multiple image sources |
 | `GET` / `POST` / `DELETE` | `/api/cover-batch` | Check, start or stop a task · `orientation` = `landscape` / `portrait` / `both`, `includeShared` = `false` |
 | `POST` | `/api/cover-import` | Download a remote image into `server/uploads` |
 
@@ -100,7 +100,7 @@ Create and update requests use `multipart/form-data`. Regular fields are `date`,
 
 Select **Fill covers** in the top bar, choose landscape, portrait or both, review the count and start. This includes every category in your account, even records hidden by filters. Slots sharing another image are skipped unless you opt in. Existing files are kept.
 
-Each empty slot gets the first result from the same search used in the record editor. Record titles are sent to the relevant image providers. If the original is unavailable, Playlog tries only that image’s preview. Check the task summary for missing results and failed downloads. You can replace inaccurate matches in the editor.
+Each empty slot gets the first matching image from the record editor’s search. When console galleries return only a series, a partial title or an older platform, the task flags the slot for manual selection. Record titles are sent to the relevant image providers. If the original is unavailable, Playlog tries only that image’s preview. Check the task summary for missing results and failed downloads.
 
 Closing the dialog or refreshing the page leaves the task running. Stopping keeps saved images. If the server restarts, run the task again to fill the remaining slots.
 
@@ -116,7 +116,9 @@ With **Auto** selected, a search for “路易吉鬼屋3” looks up “Luigi’
 
 The platform selector supports `auto`, `switch`, `playstation`, `xbox`, `steam` and `launchbox`. The editor can infer a platform from the source tag, such as “卡带” for Switch. Source notes stay local. If the platform is unknown, Playlog checks Steam first and tries LaunchBox and Nintendo when there is no exact match.
 
-Playlog recognizes common aliases, abbreviations and edition suffixes. For unfamiliar Chinese titles, it tries to find the English game title through [Wikidata](https://www.wikidata.org/wiki/Help:Data_access). If nothing matches, try another platform or search for the original title. Editing the query leaves the record name unchanged.
+Switch searches cover both Switch and Switch 2. Try “Ocarina of Time”, “OOT” or “塞尔达传说 时之笛” for the same game. A series search such as “Zelda” prioritizes the game you’re editing, then shows other titles. Check the platform, region and artwork type before choosing. Editing the query leaves the record title unchanged.
+
+Playlog recognizes common aliases, abbreviations and edition suffixes. For unfamiliar Chinese titles, it tries to find the English game title through [Wikidata](https://www.wikidata.org/wiki/Help:Data_access). Console galleries also support partial titles and subtitles.
 
 Nintendo and LaunchBox work without API keys. Set `STEAMGRIDDB_API_KEY` to include SteamGridDB in automatic and console searches. Server-side searches and image imports respect `HTTPS_PROXY`, `HTTP_PROXY` and `NO_PROXY`. Restart the server after changing these variables.
 

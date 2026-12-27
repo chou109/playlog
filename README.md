@@ -90,7 +90,7 @@ npm start
 | `POST` | `/api/categories` | 创建自定义类型 |
 | `GET` | `/api/preferences` | 读取当前账本的显示偏好 |
 | `PATCH` | `/api/preferences` | 用 JSON 提交变更字段。`?initialize=true` 只补充尚未保存的字段 |
-| `GET` | `/api/cover-search` | 传入 `query`、`category` 和 `orientation`（`portrait` 或 `landscape`）。游戏可选 `platform`，其他分类自动合并多个来源 |
+| `GET` | `/api/cover-search` | 传入 `query`、`category` 和 `orientation`（`portrait` 或 `landscape`）。游戏可选 `platform` 和仅用于排序的 `preferredTitle`，其他分类自动合并多个来源 |
 | `GET` / `POST` / `DELETE` | `/api/cover-batch` | 查询进度、开始或停止补图 · `orientation` = `landscape` / `portrait` / `both`, `includeShared` = `false` |
 | `POST` | `/api/cover-import` | 下载远程图片并保存到 `server/uploads` |
 
@@ -100,7 +100,7 @@ npm start
 
 在顶部点击 **补全封面**，选择横版、竖版或横竖都补，检查待补张数后点击 **一键补全**。范围是当前账号的全部记录，包括筛选隐藏的游戏、主机、外设、订阅等。已共用封面的空位默认跳过，可勾选单独补图。已有图片保留。
 
-每个空位按单条搜索相同的规则选择第一张图。记录名称会发送给相应的图片搜索服务。原图下载失败时仅重试同图预览。无结果或失败会记入明细，其他记录继续处理。结果可能有误，可在编辑页手动更换。
+每个空位使用单条搜索的第一张匹配图。主机图库仅命中系列、部分标题或旧平台候选时，明细会提示「请手动选图」，避免把同系列的另一作写入记录。记录名称会发送给相应的图片搜索服务。原图下载失败时仅重试同图预览。无结果或失败会记入明细，其他记录继续处理。
 
 可以收起面板或刷新页面，服务端会继续执行。停止不会撤销已保存的图片。重启服务后如有剩余，再次运行即可跳过已完成的部分。
 
@@ -116,7 +116,9 @@ npm start
 
 平台选项包括 `auto`、`switch`、`playstation`、`xbox`、`steam` 和 `launchbox`。编辑器会从来源标签识别平台，例如「卡带」会提示 Switch。来源备注只用于本地识别。未识别平台时先查 Steam，缺少精确匹配时再查社区图库和任天堂。
 
-游迹册会识别常见别名、简称和版本后缀。遇到未收录的中文名时，会尝试从 [Wikidata](https://www.wikidata.org/wiki/Help:Data_access) 匹配英文游戏名。若没有结果，可以切换平台或用游戏原名重搜，修改关键词不影响记录名称。
+Switch 搜索同时覆盖 Switch 和 Switch 2。输入「塞尔达传说 时之笛」、`Ocarina of Time` 或 `OOT` 可查找同一作。只输入「塞尔达」或 `zelda` 时，结果优先展示正在编辑的游戏，再列出其他作品。请按卡片上的平台、地区和图片类型选图，修改关键词不会更改记录名称。
+
+游迹册会识别常见别名、简称和版本后缀。遇到未收录的中文名时，会尝试从 [Wikidata](https://www.wikidata.org/wiki/Help:Data_access) 匹配英文游戏名。主机图库也支持按部分标题和副标题搜索。
 
 任天堂和 LaunchBox 无需密钥。配置 `STEAMGRIDDB_API_KEY` 后，自动搜索和主机平台搜索还会合并 SteamGridDB 候选。服务端搜索和图片导入会读取 `HTTPS_PROXY`、`HTTP_PROXY` 和 `NO_PROXY` 环境变量，更改后需重启服务。
 

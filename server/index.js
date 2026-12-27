@@ -37,7 +37,8 @@ export function createApp({ base = home, search = searchCovers, download = downl
     if (!['auto', 'switch', 'playstation', 'xbox', 'steam', 'launchbox'].includes(platform)) {
       return res.status(400).json({ message: 'Invalid cover platform' })
     }
-    try { res.json(await search(query, category, orientation, platform)) }
+    const preferredTitle = String(req.query.preferredTitle || '').trim()
+    try { res.json(await search(query, category, orientation, platform, preferredTitle)) }
     catch { res.status(502).json({ message: 'Cover search failed' }) }
   })
 

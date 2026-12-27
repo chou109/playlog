@@ -71,6 +71,21 @@ test('all records, first candidate only, separate layouts, shared slots opt in a
   assert.equal((await owner.json('/api/summary')).total, 3009)
 })
 
+test('a partial series match is available to the editor but cannot be silently saved by a batch', async (t) => {
+  const { owner, downloads } = await fixture(t, {
+    search: () => [{ url: 'related', manualOnly: true }],
+  })
+  const { id } = await owner.json('/api/items', 'POST', { title: 'zelda', source: '卡带' })
+  const results = await owner.json('/api/cover-search?query=zelda&platform=switch')
+  assert.equal(results[0].manualOnly, true)
+  await owner.request(endpoint, 'POST', { orientation: 'landscape' })
+  const job = await finish(owner)
+  assert.equal(job.saved, 0)
+  assert.equal(job.issues[0].reason, 'manual')
+  assert.deepEqual(downloads, [])
+  assert.equal((await owner.json('/api/items/' + id)).landscapeCover, '')
+})
+
 test('network and empty results do not stop later records, preview fallback stays on result one', async (t) => {
   const { owner } = await fixture(t, {
     search(title) {
