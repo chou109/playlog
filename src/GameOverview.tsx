@@ -9,16 +9,22 @@ type Props = {
   language: 'zh' | 'en'
   summary: Summary
   amount: string
+  backlogSpend: { label: string; amount: string; share: string }
   labels: { title: string; total: string; games: string; unplayed: string; records: string }
 }
 
-export function GameOverview({ skin, language, summary, amount, labels }: Props) {
+export function GameOverview({ skin, language, summary, amount, backlogSpend, labels }: Props) {
   const { games, unplayed, records } = summary
   const ratio = games ? Math.round(unplayed / games * 100) : 0
   const [name, location] = skin[language]
   const zh = language === 'zh'
   const count = `${records} ${!zh && records === 1 ? 'record' : labels.records}`
   const title = <h1 aria-label={labels.title}>{Array.from(labels.title, (letter, i) => <span key={i}>{letter}</span>)}</h1>
+  const spending = <div className="backlog-spend">
+    <span>{backlogSpend.label}</span>
+    <b>{backlogSpend.amount}</b>
+    <small>{backlogSpend.share}</small>
+  </div>
 
   switch (skin.id) {
     case 'wukong':
@@ -32,6 +38,7 @@ export function GameOverview({ skin, language, summary, amount, labels }: Props)
           <h2><SceneMark id="wukong" />{location}</h2>
           <p>{labels.total} <small>〔 {count} 〕</small></p>
           <strong>{amount}</strong>
+          {spending}
           <dl>
             <div><dt>{labels.games}</dt><dd>{games}</dd></div>
             <div><dt>{labels.unplayed}</dt><dd>{unplayed} <small>{ratio}%</small></dd></div>
@@ -50,6 +57,7 @@ export function GameOverview({ skin, language, summary, amount, labels }: Props)
         <section className="mission-report">
           <p>{labels.total}<span>{count}</span></p>
           <strong>{amount}</strong>
+          {spending}
           <div className="blade-meter">
             <p>{labels.games}<b>{games}</b></p>
             <div><i style={{ width: (records ? games / records * 100 : 0) + '%' }} /></div>
@@ -73,6 +81,7 @@ export function GameOverview({ skin, language, summary, amount, labels }: Props)
           <div className="ledger-slip">
             <p>{labels.total}<small>{count}</small></p>
             <strong>{amount}</strong>
+            {spending}
             <dl>
               <div><dt>{labels.games}</dt><dd>{games}</dd></div>
               <div><dt>{labels.unplayed} <small>({ratio}%)</small></dt><dd>{unplayed}</dd></div>
@@ -90,6 +99,7 @@ export function GameOverview({ skin, language, summary, amount, labels }: Props)
           <div className="book-entries">
             <span>{labels.games} <b>{games}</b></span>
             <div><small>{labels.total}</small><strong>{amount}</strong><em>{count}</em></div>
+            {spending}
           </div>
         </aside>
         <section className="painted-sky">
@@ -113,6 +123,7 @@ export function GameOverview({ skin, language, summary, amount, labels }: Props)
           </div>
           <div className="rupee-pouch">
             <span>{labels.total}</span><strong>{amount}</strong><small>{count}</small>
+            {spending}
           </div>
           <div className="field-title"><p><SceneMark id="wild" />{name}</p>{title}<em>{location}</em></div>
           <div className="wind-compass" aria-hidden="true"><span>N</span><i /></div>

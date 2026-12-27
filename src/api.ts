@@ -17,7 +17,7 @@ export type ItemInput = {
   galleryFiles?: File[]
 }
 
-export type Summary = { total: number; records: number; games: number; unplayed: number }
+export type Summary = { total: number; records: number; games: number; unplayed: number; unplayedTotal: number }
 export type CategoryOption = { id: string; name: string; builtin: boolean }
 export type CoverOrientation = 'portrait' | 'landscape'
 export type Preferences = {

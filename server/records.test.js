@@ -11,9 +11,17 @@ const others = ['console', 'subscription', 'peripheral', 'custom'].map((category
 }))
 const rows = [...games, ...others]
 
-test('totals include every purchase, backlog counts games only', () => {
-  assert.deepEqual(summarize(rows), { total: 90, records: 6, games: 2, unplayed: 1 })
-  assert.deepEqual(summarize(others), { total: 80, records: 4, games: 0, unplayed: 0 })
+test('totals include every purchase, backlog counts and spending include only unplayed games', () => {
+  assert.deepEqual(summarize(rows), { total: 90, records: 6, games: 2, unplayed: 1, unplayedTotal: 0 })
+  assert.deepEqual(summarize(others), { total: 80, records: 4, games: 0, unplayed: 0, unplayedTotal: 0 })
+  assert.deepEqual(summarize([]), { total: 0, records: 0, games: 0, unplayed: 0, unplayedTotal: 0 })
+})
+
+test('backlog spending adds prices in cents and changes independently of total spending', () => {
+  const library = [...rows, { ...games[1], price: 0.1 }, { ...games[1], price: 0.2 }]
+  assert.deepEqual(summarize(library), { total: 90.3, records: 8, games: 4, unplayed: 3, unplayedTotal: 0.3 })
+  library.at(-1).played = 1
+  assert.deepEqual(summarize(library), { total: 90.3, records: 8, games: 4, unplayed: 2, unplayedTotal: 0.1 })
 })
 
 test('play filters exclude non-games with either legacy flag', () => {

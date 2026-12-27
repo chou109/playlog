@@ -85,7 +85,7 @@ Requests use a session cookie. Send `X-Playlog` with the current user ID for wri
 | `POST` | `/api/items` | Create a record with `portraitCover`, `landscapeCover` and up to 12 `gallery` files |
 | `PUT` | `/api/items/:id` | Update a record, append gallery files or replace or remove either cover |
 | `DELETE` | `/api/items/:id` | Delete a record and its uploaded files |
-| `GET` | `/api/summary` | Return total spending, record count, game count and backlog count |
+| `GET` | `/api/summary` | Return total spending, record count, game count, backlog count and backlog spending (`unplayedTotal`) |
 | `GET` | `/api/categories` | List the four built-in types and custom types |
 | `POST` | `/api/categories` | Create a custom type |
 | `GET` | `/api/preferences` | Read the library’s display preferences |
@@ -136,7 +136,9 @@ Sign in to the same account on another device to load your settings. Refresh an 
 
 Free claims, family-library access and XGP titles in the original list have a price of `0` and a source label. Monthly subtotals and totals are calculated from individual records.
 
-Upgrades retain the existing database. New accounts start empty. Restarting an empty library never repopulates it. The backlog percentage is the share of games you have yet to play. It reads 0% if you have no games. Only games include a `played` field in API responses or appear in results filtered by play status.
+Upgrades retain the existing database. New accounts start empty. Restarting an empty library never repopulates it. Only games include a `played` field in API responses or appear in results filtered by play status.
+
+**Backlog** shows the share of games you have yet to play. **Backlog spending** shows how much you spent on those games and their share of total spending across all categories, including consoles, peripherals and subscriptions. Free games count toward the backlog without adding to spending. Each percentage reads 0% when its denominator is zero.
 
 Search and filters update the month list and subtotals. Total spent always covers the entire library. Jumping to a month preserves its expanded or collapsed state. The timeline keeps your place when you save an entry, replace a cover or change a game’s play status.
 

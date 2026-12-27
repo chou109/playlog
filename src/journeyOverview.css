@@ -36,10 +36,13 @@
   .compass strong { font-size: clamp(46px, 4.6vw, 73px); font-weight: 400; line-height: 1.02; color: #fff1cd; }
   .compass span { font-size: 13px; letter-spacing: .14em; }
   .book-entries { display: grid; padding: 0 6%; gap: 19px; }
-  .book-entries span { display: flex; justify-content: space-between; align-items: baseline; font-size: 15px; padding-bottom: 14px; border-bottom: var(--edge); }
-  .book-entries b { font: 28px Georgia,serif; }
+  .book-entries > span { display: flex; justify-content: space-between; align-items: baseline; font-size: 15px; padding-bottom: 14px; border-bottom: var(--edge); }
+  .book-entries > span b { font: 28px Georgia,serif; }
   .book-entries strong { display: block; color: #fff9eb; font: 400 clamp(25px, 2.4vw, 38px)/1.45 Georgia,serif; letter-spacing: -.035em; }
   .book-entries em { font-size: 12px; color: var(--muted); }
+  .book-entries .backlog-spend { grid-template-columns: 1fr; border-top: var(--edge); padding-top: 12px; }
+  .book-entries .backlog-spend b { font: 23px Georgia,serif; color: #fff9eb; }
+  .backlog-spend small { color: var(--muted); }
   .painted-sky {
     align-self: stretch; display: flex; align-items: center; margin-bottom: 14px; padding-left: 7%;
     min-height: clamp(245px, 23vw, 360px); color: #ffefcc;
@@ -78,8 +81,14 @@
     .compass span, .compass small { font-size: 10px; letter-spacing: 0; }
     .compass strong { font-size: 24px; }
     .book-entries { flex: auto; display: flex; justify-content: space-around; align-items: center; gap: 12px; padding: 0; }
-    .book-entries span { display: block; font-size: 13px; padding: 0; border: none; }
-    .book-entries b { font-size: 23px; display: block; }
+    .book-entries > span { display: block; font-size: 13px; padding: 0; border: none; }
+    .book-entries > span b { font-size: 23px; display: block; }
+    .book-entries .backlog-spend { border: none; padding: 0; }
+    .book-entries .backlog-spend b { font-size: 17px; }
+    @media (max-width: 480px) {
+      .book-entries { display: grid; grid-template-columns: auto auto; gap: 6px 12px; }
+      .book-entries .backlog-spend { grid-column: 1 / -1; grid-template-columns: 1fr auto; border-top: var(--edge); padding-top: 6px; }
+    }
   }
 }
 
@@ -111,6 +120,9 @@
   }
   .rupee-pouch span, .rupee-pouch small { font-size: 12px; letter-spacing: .08em; }
   .rupee-pouch strong { display: flex; align-items: center; gap: 10px; font: italic 700 clamp(30px,3vw,45px) Georgia,serif; }
+  .rupee-pouch .backlog-spend { margin-top: 5px; border-top: 1px solid #edffdc66; padding-top: 5px; }
+  .rupee-pouch .backlog-spend :is(span,small) { letter-spacing: 0; }
+  .rupee-pouch .backlog-spend b { font-family: Georgia,serif; font-style: italic; }
   .rupee-pouch strong::before { content: ''; width: .45em; height: .8em; background: linear-gradient(115deg,#50af58 18%,#daff7b 23% 46%,#6dda66 48% 65%,#148158 70%); clip-path: polygon(50% 0,100% 23%,100% 76%,50% 100%,0 76%,0 23%); }
   .field-title { align-self: end; color: #fffdea; font-family: var(--serif); }
   .field-title p { display: flex; align-items: center; gap: 8px; font-size: 15px; letter-spacing: .09em; }

@@ -32,12 +32,16 @@ export const listItems = (rows, { search = '', category = 'all', played = 'all' 
     .filter((item) => played === 'all' || item.played === (played === 'played'))
     .filter((item) => `${item.title} ${item.source} ${item.description}`.toLowerCase().includes(String(search).toLowerCase()))
 
+const sumPrices = (rows) => rows.reduce((cents, row) => cents + Math.round(row.price * 100), 0) / 100
+
 export const summarize = (rows) => {
   const games = rows.filter((row) => row.category === 'game')
+  const unplayed = games.filter((row) => !row.played)
   return {
-    total: rows.reduce((sum, row) => sum + Number(row.price), 0),
+    total: sumPrices(rows),
     records: rows.length,
     games: games.length,
-    unplayed: games.filter((row) => !row.played).length,
+    unplayed: unplayed.length,
+    unplayedTotal: sumPrices(unplayed),
   }
 }

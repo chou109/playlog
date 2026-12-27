@@ -190,7 +190,7 @@ function App({ initial, user }: { initial: Preferences; user: User }) {
   const scene = isScene(skin.id) ? skin.id : null
   const collapsed = useMemo(() => new Set(preferences.collapsed), [preferences.collapsed])
   const [items, setItems] = useState<TimelineItem[]>([])
-  const [summary, setSummary] = useState<Summary>({ total: 0, records: 0, games: 0, unplayed: 0 })
+  const [summary, setSummary] = useState<Summary>({ total: 0, records: 0, games: 0, unplayed: 0, unplayedTotal: 0 })
   const [categoryOptions, setCategoryOptions] = useState<CategoryOption[]>(defaultCategoryOptions)
   const [search, setSearch] = useState('')
   const [selected, setSelected] = useState<TimelineItem | null>(null)
@@ -205,6 +205,14 @@ function App({ initial, user }: { initial: Preferences; user: User }) {
   const [error, setError] = useState(false)
   const t = { ...copy[language], ...extraCopy[language] }
   const backlog = summary.games ? Math.round(summary.unplayed / summary.games * 100) : 0
+  const spendingShare = new Intl.NumberFormat(language === 'zh' ? 'zh-CN' : 'en-US', {
+    style: 'percent', maximumFractionDigits: 2,
+  }).format(summary.total ? summary.unplayedTotal / summary.total : 0)
+  const backlogSpend = {
+    label: language === 'zh' ? '未玩游戏支出' : 'Backlog spending',
+    amount: formatPrice(summary.unplayedTotal, language),
+    share: language === 'zh' ? `占总支出 ${spendingShare}` : `${spendingShare} of total`,
+  }
 
   const load = useCallback(async (keepPosition = false) => {
     if (!keepPosition) setLoading(true)
@@ -321,7 +329,7 @@ function App({ initial, user }: { initial: Preferences; user: User }) {
       </header>
       <div className="content-wrap" lang={language}>
         <div key={skin.id} className="overview" onPointerMove={moveArtwork} onPointerLeave={moveArtwork}>
-          {scene ? <GameOverview skin={skin} language={language} labels={t} summary={summary} amount={formatPrice(summary.total, language)} /> : <>
+          {scene ? <GameOverview skin={skin} language={language} labels={t} summary={summary} amount={formatPrice(summary.total, language)} backlogSpend={backlogSpend} /> : <>
           <section className="hero">
             <div className="hero-art" aria-hidden="true" />
             <div className="hero-title">
@@ -334,6 +342,10 @@ function App({ initial, user }: { initial: Preferences; user: User }) {
             <article className="metric-card metric-primary">
               <span>{t.total}<small>{summary.records} {t.records}</small></span>
               <strong>{formatPrice(summary.total, language)}</strong>
+            </article>
+            <article className="metric-card metric-spend">
+              <span>{backlogSpend.label}<small>{backlogSpend.share}</small></span>
+              <strong>{backlogSpend.amount}</strong>
             </article>
             <article className="metric-card"><span>{t.games}</span><strong>{summary.games}</strong></article>
             <article className="metric-card">
