@@ -1,0 +1,71 @@
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes scene-in { from { opacity: .25; transform: translateY(8px); } }
+  @keyframes ink-reveal { from { clip-path: inset(0 100% 0 0); filter: blur(5px); } to { clip-path: inset(-20%); } }
+  @keyframes firelight { to { opacity: .85; translate: -2% 2%; } }
+  @keyframes pass-light { from { transform: translateX(-130%) skew(-22deg); } to { transform: translateX(130%) skew(-22deg); } }
+  @keyframes sharpen { 0%,75%,100% { opacity: 0; } 83% { opacity: 1; } 79% { translate: -15% 5%; } 92% { translate: 28% -14%; } }
+  @keyframes blade-lights { to { opacity: .55; } }
+  @keyframes sand { to { transform: translate3d(24%, -16%, 0); opacity: .4; } }
+  @keyframes rays { to { opacity: .58; translate: 11% 0; } }
+  @keyframes mark-land { from { scale: 1.18; opacity: 0; } }
+  @keyframes mark-draw { from { stroke-dashoffset: 205; } }
+  .scene-shell {
+    .overview h1 { animation: ink-reveal .85s ease-out; }
+    .overview svg path { stroke-dasharray: 205; animation: mark-draw 1.3s ease-out; }
+    .sutra-name b { animation: mark-land .3s .65s backwards; }
+    .mission-name h1::after { content: ''; position: absolute; inset: -12%; pointer-events: none; background: linear-gradient(-20deg, transparent 49%, #e4ffff 50%, transparent 51%); animation: sharpen 5s infinite; }
+
+    .hero-art::after { content: ''; position: absolute; inset: 0; pointer-events: none; mix-blend-mode: screen; }
+
+    .cover::after, .theme-art::after {
+      content: ''; position: absolute; inset: 0; z-index: 1; pointer-events: none;
+      background: linear-gradient(90deg, transparent 20%, #fffae936, transparent 76%);
+      transform: translateX(-130%); mix-blend-mode: screen;
+    }
+    .timeline-card:is(:hover,:focus-visible) .cover::after, .theme-option:hover .theme-art::after { animation: pass-light .65s ease-out; }
+    .timeline-card .cover { transition: filter .26s; }
+    .month-marker { transition: background-color .24s, color .24s, box-shadow .24s; }
+    .timeline-card:hover .cover-unplayed { filter: brightness(.8) saturate(.9); }
+    .record-dialog[open] { animation: scene-in .28s ease-out; }
+    .click-pulse { border: 1px solid var(--gold); border-radius: 50%; box-shadow: 0 0 12px var(--accent); }
+    .click-pulse::after { content: ''; position: absolute; inset: 12%; border: 1px solid var(--accent-text); border-radius: 50%; }
+  }
+  [data-theme="wukong"] {
+    .hero-art::after {
+      background: radial-gradient(ellipse at 65% 12%,#ffb54566, transparent 35%), radial-gradient(ellipse at 81% 81%,#f9811533,transparent 17%);
+      opacity: .28; animation: firelight 3s ease-in-out infinite alternate;
+    }
+
+    .click-pulse::after { border: 4px double #f5cc86; border-bottom-color: transparent; rotate: 20deg; }
+  }
+  [data-theme="blade"] {
+    .hero-art::after { opacity: .1; background: radial-gradient(ellipse at 86% 31%, #ff150d91, transparent 14%); animation: blade-lights 2s ease-in-out infinite alternate; }
+
+    .click-pulse { border: 0; width: 116px; background: linear-gradient(-25deg, transparent 46%,#b60e19 48%, white 50%,transparent 52%); box-shadow: none; }
+    .click-pulse::after { border: 0; background: linear-gradient(45deg,transparent 47%,#d5f8ff 49%,transparent 51%); }
+  }
+  [data-theme="frontier"] {
+    .hero-art::after { background: radial-gradient(ellipse at 32% 96%, #ec9e447d, transparent 45%); animation: sand 9s ease-in-out infinite alternate; }
+
+    .click-pulse { border: 2px dashed #f9ddaf; background: #842013a1; }
+    .click-pulse::after { inset: 17%; border: none; border-radius: 0; background: #fbe4b4; clip-path: polygon(50% 0,62% 38%,100% 38%,68% 60%,80% 100%,50% 75%,20% 100%,32% 60%,0 38%,38% 38%); }
+  }
+  [data-theme="expedition"] {
+
+    .click-pulse { border-style: dotted; rotate: 45deg; }
+    .click-pulse::after { inset: 13%; border-radius: 0; box-shadow: 0 0 8px #fff0bd; }
+  }
+  [data-theme="wild"] {
+    .hero-art::after {
+      inset: -10% 0; transform: skew(-27deg); opacity: .18; animation: rays 8s ease-in-out infinite alternate;
+      background: linear-gradient(96deg,transparent 35%,#ffffe08a 40%, transparent 48%,#fff7d855 50%, transparent 56%, #fffef8a8 69%, transparent 72%);
+    }
+
+    .click-pulse { border: 3px double #95fff9; box-shadow: 0 0 20px #1dccc7, inset 0 0 16px #1dccc7; }
+    .click-pulse::after { border: 3px dashed #97efe0; }
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .weather { display: none; }
+  [data-theme="frontier"] .scene-shell .cover-stage { transition: none; }
+}

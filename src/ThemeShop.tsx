@@ -1,32 +1,25 @@
 import { useLayoutEffect, useRef } from 'react'
+import { isScene, themes } from '../shared/themes'
+import type { Theme } from '../shared/themes'
 import './themes.css'
 import './motion.css'
+import { Weather } from './Scenery'
 
-const themes = [
-  { id: 'p5', zh: '绯红假面', en: 'Crimson Masquerade' },
-  { id: 'p3', zh: '月夜深蓝', en: 'Midnight Blue' },
-  { id: 'p4', zh: '黄金频道', en: 'Golden Channel' },
-] as const
-type Theme = typeof themes[number]
-const findTheme = (id: string | null) => themes.find((theme) => theme.id === id)
-
-type Props = { language: 'zh' | 'en'; theme: Theme['id']; onChange: (id: Theme['id']) => void }
-export function ThemeShop({ language, theme, onChange }: Props) {
+type Props = { language: 'zh' | 'en'; active: Theme; onChange: (id: Theme['id']) => void }
+export function ThemeShop({ language, active, onChange }: Props) {
   const dialog = useRef<HTMLDialogElement>(null)
-  const preview = window.self !== window.top && findTheme(new URLSearchParams(location.search).get('preview'))
-  const active = preview || findTheme(theme) || themes[0]
   const zh = language === 'zh'
   const shop = zh ? '主题商店' : 'Theme shop'
-  const name = (theme: Theme) => `${zh ? '女神异闻录' : 'Persona'} ${theme.id.slice(1)}`
 
   useLayoutEffect(() => {
     document.documentElement.dataset.theme = active.id
+    document.documentElement.lang = zh ? 'zh-CN' : 'en'
     const url = new URL(location.href)
     if (window.self === window.top && url.searchParams.has('preview')) {
       url.searchParams.delete('preview')
       history.replaceState(history.state, '', url)
     }
-  }, [active])
+  }, [active, zh])
 
   function apply(theme: Theme) {
     onChange(theme.id)
@@ -51,10 +44,10 @@ export function ThemeShop({ language, theme, onChange }: Props) {
         <div className="theme-grid">
           {themes.map((theme) => (
             <button key={theme.id} type="button" className="theme-option" data-style={theme.id} aria-pressed={theme === active} onClick={() => apply(theme)}>
-              <span className="theme-art" aria-hidden="true" />
+              <span className="theme-art" aria-hidden="true">{isScene(theme.id) && <Weather id={theme.id} hero />}</span>
               <span className="theme-info">
-                <strong>{name(theme)}</strong>
-                <span>{theme[language]}</span>
+                <strong>{theme[language][0]}</strong>
+                <span>{theme[language][1]}</span>
                 <span className="theme-action">
                   {theme === active ? <b>✓ {zh ? '使用中' : 'Active'}</b> : <span>{zh ? '应用主题' : 'Apply theme'} →</span>}
                 </span>

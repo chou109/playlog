@@ -8,6 +8,9 @@ import { usePreferences } from './usePreferences'
 import { captureTimelinePosition } from './timelinePosition'
 import './App.css'
 import { ThemeShop } from './ThemeShop'
+import { isScene, themes } from '../shared/themes'
+import { World } from './World'
+import { GameOverview } from './GameOverview'
 import { FilePreview, RecordDialog } from './RecordDialog'
 import { CoverEditor } from './CoverEditor'
 import { CoverBatch } from './CoverBatch'
@@ -137,7 +140,7 @@ function Cover({ item, orientation, size = 'normal' }: { item: TimelineItem; ori
   const source = image || (item.shareCover && (item.portraitCover || item.landscapeCover))
   const status = item.category === 'game' ? (item.played ? ' cover-played' : ' cover-unplayed') : ''
   return <div className={`cover cover-${size}${status}`} data-product={item.category !== 'game' || undefined} aria-hidden="true">
-    {source ? <img src={source} alt="" className={image ? undefined : 'shared-cover'} /> : <>
+    {source ? <img src={source} alt="" loading={size === 'normal' ? 'lazy' : 'eager'} decoding="async" className={image ? undefined : 'shared-cover'} /> : <>
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
         <path d={coverIcons[item.category] ?? 'M12 2l10 6-10 6L2 8ZM2 12l10 6 10-6M2 16l10 6 10-6'} />
       </svg>
@@ -161,6 +164,7 @@ function moveArtwork(event: PointerEvent<HTMLDivElement>) {
   if (event.pointerType !== 'mouse' || reduceMotion.matches) return
   const { currentTarget: scene, clientX, clientY } = event
   const { left, top, width, height } = scene.getBoundingClientRect()
+  if (!width || !height) return
   const reset = event.type === 'pointerleave'
   scene.style.setProperty('--look-x', reset ? '0' : ((clientX - left) / width * 2 - 1).toFixed(2))
   scene.style.setProperty('--look-y', reset ? '0' : ((clientY - top) / height * 2 - 1).toFixed(2))
@@ -181,6 +185,9 @@ function showClick(event: MouseEvent<HTMLDivElement>) {
 function App({ initial, user }: { initial: Preferences; user: User }) {
   const { preferences, updatePreferences, saveFailed } = usePreferences(initial)
   const { language, theme, category, playedFilter, coverOrientation } = preferences
+  const requested = window.self !== window.top ? new URLSearchParams(location.search).get('preview') : theme
+  const skin = themes.find((entry) => entry.id === requested) || themes[0]
+  const scene = isScene(skin.id) ? skin.id : null
   const collapsed = useMemo(() => new Set(preferences.collapsed), [preferences.collapsed])
   const [items, setItems] = useState<TimelineItem[]>([])
   const [summary, setSummary] = useState<Summary>({ total: 0, records: 0, games: 0, unplayed: 0 })
@@ -231,6 +238,10 @@ function App({ initial, user }: { initial: Preferences; user: User }) {
       price: formatPrice(entries.reduce((sum, item) => sum + Number(item.price || 0), 0), language),
     }))
   }, [items, language])
+  // Theme comparison frames only show the top of the timeline. Keep the full subtotals.
+  const previewItems = window.self !== window.top
+    ? new Set(months.filter(({ key }) => !collapsed.has(key)).flatMap(({ items }) => items).slice(0, 5))
+    : null
   const allCollapsed = months.every(({ key }) => collapsed.has(key))
   const toggleLabel = language === 'zh' ? (allCollapsed ? '全部展开' : '全部折叠') : (allCollapsed ? 'Expand all' : 'Collapse all')
   const toggleMonths = (entries: Month[], fold: boolean) => {
@@ -294,8 +305,8 @@ function App({ initial, user }: { initial: Preferences; user: User }) {
     }
   }
 
-  return <div className={`app-shell cover-mode-${coverOrientation}`} lang={language} onClickCapture={showClick}>
-    <div className="ambient" aria-hidden="true"><i /><i /><i /></div>
+  return <div className={`app-shell cover-mode-${coverOrientation}${scene ? ' scene-shell' : ''}`} lang={language} onClickCapture={showClick}>
+    <div className="ambient" aria-hidden="true">{scene ? <World id={scene} /> : <><i /><i /><i /></>}</div>
     <span className="click-pulse" aria-hidden="true" />
     <main className="main-content">
       <header className="topbar">
@@ -303,13 +314,14 @@ function App({ initial, user }: { initial: Preferences; user: User }) {
         <div className="topbar-actions">
           <span className="sync-dot"><i /> {t.local}</span>
           <CoverBatch language={language} orientation={coverOrientation} reload={load} />
-          <ThemeShop language={language} theme={theme} onChange={(theme) => void updatePreferences({ theme })} />
+          <ThemeShop language={language} active={skin} onChange={(theme) => void updatePreferences({ theme })} />
           <button className="language-switch" onClick={() => void updatePreferences({ language: language === 'zh' ? 'en' : 'zh' })} aria-label="Switch language"><span className={language === 'zh' ? 'selected' : ''}>中</span><span>/</span><span className={language === 'en' ? 'selected' : ''}>EN</span></button>
           <AccountMenu user={user} language={language} />
         </div>
       </header>
       <div className="content-wrap" lang={language}>
-        <div className="overview" onPointerMove={moveArtwork} onPointerLeave={moveArtwork}>
+        <div key={skin.id} className="overview" onPointerMove={moveArtwork} onPointerLeave={moveArtwork}>
+          {scene ? <GameOverview skin={skin} language={language} labels={t} summary={summary} amount={formatPrice(summary.total, language)} /> : <>
           <section className="hero">
             <div className="hero-art" aria-hidden="true" />
             <div className="hero-title">
@@ -329,6 +341,7 @@ function App({ initial, user }: { initial: Preferences; user: User }) {
               <strong>{summary.unplayed}</strong>
             </article>
           </section>
+          </>}
         </div>
         <section className="timeline-section" aria-label={t.timeline} lang={language} onChange={({ currentTarget }) => {
           if (currentTarget.getBoundingClientRect().top < 0) currentTarget.scrollIntoView()
@@ -401,6 +414,7 @@ function App({ initial, user }: { initial: Preferences; user: User }) {
                     </button>
                     <div className="month-items" id={`items-${key}`} hidden={folded}>
                       {!folded && month.items.map((item) => {
+                        if (previewItems && !previewItems.has(item)) return null
                         const cost = formatRecordPrice(item, language)
                         return <button className="record-row timeline-card" key={item.id} onClick={() => setSelected(item)}
                           aria-label={`${item.title}, ${cost}`} aria-description={item.category === 'game' ? (item.played ? t.played : t.unplayedStatus) : undefined}>

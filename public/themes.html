@@ -18,7 +18,7 @@
     button[aria-pressed=true] { background: white; color: #131419; }
     section { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(12px, 1.35vw, 26px); }
     article { position: relative; overflow: hidden; background: #1b1d23; border-radius: 15px; border: 1px solid #ffffff26; }
-    h2 { padding: 14px 18px; font-size: 18px; margin: 0; }
+    h2 { padding: 14px 18px; font-size: clamp(14px, 1.1vw, 18px); min-height: 66px; text-align: right; margin: 0; }
     h2::before { content: attr(data-id); color: var(--accent); font-size: 13px; }
     .view { display: block; overflow: hidden; aspect-ratio: 1240/885; border-top: 3px solid var(--accent); }
     iframe { width: 1240px; height: 1010px; transform-origin: top left; transform: scale(var(--scale)); border: 0; pointer-events: none; }
@@ -46,17 +46,37 @@
       </nav>
     </header>
     <section>
+      <article style="--accent: #e9be7b">
+        <h2 data-id="01"><span data-en="Black Myth: Wukong">黑神话：悟空</span></h2>
+        <div class="view" inert><iframe src="/?preview=wukong" title="黑神话：悟空" scrolling="no" loading="lazy"></iframe></div>
+      </article>
+      <article style="--accent: #ff626b">
+        <h2 data-id="02"><span data-en="Phantom Blade Zero">影之刃零</span></h2>
+        <div class="view" inert><iframe src="/?preview=blade" title="影之刃零" scrolling="no" loading="lazy"></iframe></div>
+      </article>
+      <article style="--accent: #ffaf65">
+        <h2 data-id="03"><span data-en="Red Dead Redemption 2">荒野大镖客：救赎 2</span></h2>
+        <div class="view" inert><iframe src="/?preview=frontier" title="荒野大镖客：救赎 2" scrolling="no" loading="lazy"></iframe></div>
+      </article>
+      <article style="--accent: #efd6a4">
+        <h2 data-id="04"><span data-en="Clair Obscur: Expedition 33">光与影：33号远征队</span></h2>
+        <div class="view" inert><iframe src="/?preview=expedition" title="光与影：33号远征队" scrolling="no" loading="lazy"></iframe></div>
+      </article>
+      <article style="--accent: #74dfcf">
+        <h2 data-id="05"><span data-en="The Legend of Zelda: Breath of the Wild">塞尔达传说：旷野之息</span></h2>
+        <div class="view" inert><iframe src="/?preview=wild" title="塞尔达传说：旷野之息" scrolling="no" loading="lazy"></iframe></div>
+      </article>
       <article style="--accent: #ff5967">
         <h2 data-id="P5"><span data-en="Crimson Masquerade">绯红假面</span></h2>
-        <div class="view" inert><iframe src="/?preview=p5" title="P5" scrolling="no"></iframe></div>
+        <div class="view" inert><iframe src="/?preview=p5" title="P5" scrolling="no" loading="lazy"></iframe></div>
       </article>
       <article style="--accent: #64edff">
         <h2 data-id="P3"><span data-en="Midnight Blue">月夜深蓝</span></h2>
-        <div class="view" inert><iframe src="/?preview=p3" title="P3" scrolling="no"></iframe></div>
+        <div class="view" inert><iframe src="/?preview=p3" title="P3" scrolling="no" loading="lazy"></iframe></div>
       </article>
       <article style="--accent: #ffe34a">
         <h2 data-id="P4"><span data-en="Golden Channel">黄金频道</span></h2>
-        <div class="view" inert><iframe src="/?preview=p4" title="P4" scrolling="no"></iframe></div>
+        <div class="view" inert><iframe src="/?preview=p4" title="P4" scrolling="no" loading="lazy"></iframe></div>
       </article>
     </section>
   </main>
@@ -81,6 +101,7 @@
     const main = document.querySelector('main')
     const buttons = document.querySelectorAll('button')
     const previews = document.querySelectorAll('iframe')
+    previews.forEach(frame => { frame.title = frame.closest('article').querySelector('h2').textContent })
     function fit() {
       previews.forEach(frame => frame.style.setProperty('--scale', frame.parentElement.clientWidth / frame.offsetWidth))
     }

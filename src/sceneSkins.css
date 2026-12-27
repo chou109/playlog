@@ -1,0 +1,90 @@
+/* 黑神话 · gold leaf on smoke-darkened wood */
+[data-theme="wukong"] .scene-shell {
+  --bar: #15130f; --surface: #181510; --paper-strong: #211e18;
+  --ink: #f5ebd3; --muted: #c4b69b; --line: #b6986059;
+  --accent: #dcb877; --on-accent: #251b0b; --accent-text: #efcb85; --gold: #ffda91;
+  --title-face: 'Ma Shan Zheng'; --latin: Georgia;
+
+  --trim: 77%;
+
+  .month-marker { box-shadow: inset 0 0 0 3px var(--surface), inset 0 0 0 4px #dcb87788; }
+  .month-summary time { border-bottom: 1px solid var(--line); }
+  .primary-button, .display-mode [aria-pressed=true] { background: linear-gradient(120deg, #b78b4d, #efd095, #c99c5c); }
+  .primary-button { outline: 1px solid #5d391d9e; outline-offset: -4px; }
+  .cover, .record-dialog { outline: 1px solid #dfbd7c91; outline-offset: -5px; }
+  .record-dialog :is(.form-grid input, textarea, select) { border-width: 0 0 1px; background: #16120c; }
+  .drawer-top { border-bottom: 2px solid #c79e5d; }
+  .record-dialog .icon-button { background: #802d22; }
+  .record-dialog .modal-actions, .drawer-actions { border-top: 1px solid #e9b46d6e; }
+}
+
+/* 影之刃零 · wet steel, lacquer and trailing cuts */
+[data-theme="blade"] .scene-shell {
+  --bar: #060f11; --surface: #061112; --paper-strong: #0d1e21;
+  --ink: #e2f0ed; --muted: #acc0c3; --line: #85bdc04d;
+  --accent: #ca1f30; --on-accent: white; --accent-text: #ff7076; --gold: #a9e7ea; --accent-rail: #a3e9e6;
+  --title-face: 'Zhi Mang Xing'; --latin: Georgia;
+  --trim: 78%;
+  --cut: polygon(14px 0, 100% 0, calc(100% - 14px) 100%, 0 100%);
+
+  @media (min-width: 920px) {
+    .content-wrap { width: min(1400px, 93%); }
+  }
+  .topbar { border-bottom-color: #a12536; }
+  .brand-mark span, .theme-trigger, .primary-button, .danger-button, .month-marker {
+    clip-path: var(--cut); border: 0; padding-inline: 18px;
+  }
+  .brand-mark span, .theme-trigger { min-width: 50px; background: #1b3638; }
+  .brand-mark span { padding: 0; background: var(--accent); color: white; }
+
+  .month-marker { height: 32px; color: #edffff; background: #193638; }
+  .month-summary time { font-family: inherit; font-style: italic; }
+  .record-row .record-price { font-style: italic; }
+  .toolbar .search-field, .record-dialog :is(.form-grid input, textarea, select) { border-width: 0 0 1px 3px; border-left-color: #62acb3; }
+  .toolbar select { border-left: 3px solid var(--accent); }
+  .record-dialog .detail-label, .form-grid label > span, .category-field > label { color: var(--gold); }
+  .drawer-top .eyebrow { font-style: italic; }
+  .record-dialog, .cover { border-top: 1px solid var(--gold); border-bottom: 2px solid var(--accent); }
+  .record-dialog .icon-button { color: white; background: var(--accent); border: 0; transform: skew(-7deg); }
+  .cover:not(:has(img))::before { opacity: .68; }
+}
+
+/* 新汉诺威 · letterpress bills and red ink */
+[data-theme="frontier"] .scene-shell {
+  --bar: #211b15; --surface: #ecddbd; --paper-strong: #fbf0d5; --field: #f4e6c8;
+  --ink: #291e16; --muted: #70583e; --line: #614a3057;
+  --accent: #9d261b; --on-accent: #fff5d5; --accent-text: #9d261b; --gold: #ffd599;
+  --title-face: 'Qingke'; --latin: Rye;
+  --trim: 69%; color-scheme: light;
+
+  .topbar { border-bottom: 4px double #c19862; }
+  .content-wrap { width: min(1120px, 85%); padding-inline: clamp(14px,2.25vw,33px); }
+  .ambient::before {
+    inset-inline: max(7.5%,50% - 560px); background: radial-gradient(#63300b16 .7px,transparent .95px) 0 0 / 4px 4px, linear-gradient(90deg,#c6a579,#f3e1b9 3%,#f1e2c4 95%,#d6b888);
+    box-shadow: 0 0 24px #31080170;
+  }
+  .ambient .weather { opacity: .85; mask-image: linear-gradient(90deg,#000 6%,#0007 15%,#0001 29% 71%,#0007 85%,#000 94%); }
+  .ambient .tumbleweed { opacity: .74; }
+  @media (max-width: 760px) {
+    .ambient::before { inset-inline: 2%; }
+    .ambient .tumbleweed { opacity: .35; width: 54px; }
+  }
+  @media (max-width: 760px) { .content-wrap { width: 96%; padding-inline: 9px; } }
+  .brand-mark span { border-radius: 50%; border: 2px dashed var(--gold); }
+  .theme-trigger { border-style: dashed; }
+
+  .toolbar { background: var(--surface); border-block: 2px solid #57402b; }
+  .search-field, .toolbar select, .display-mode, .cover, .cover-slot, .record-dialog :is(.form-grid input, textarea, select) { border: 1px solid #725338; box-shadow: 2px 2px #78563262; }
+  .primary-button, .danger-button, .record-kicker span { outline: 1px dashed #ffe0aaba; outline-offset: -4px; }
+  .timeline-list::before { width: 2px; background: repeating-linear-gradient(var(--ink) 0 6px, transparent 6px 9px); }
+  .month-marker { outline: 1px solid var(--ink); outline-offset: -4px; background: var(--accent); color: var(--paper-strong); }
+  .month-summary time { background: var(--ink); color: var(--paper-strong); rotate: -2deg; }
+  .right .month-summary time { rotate: 2deg; }
+  .record-copy, .form-grid label > span, .record-dialog h3 { font-family: var(--serif); }
+  .record-row .record-copy .record-price { border: 1px solid var(--accent); padding: 2px 7px; rotate: -3deg; }
+  .record-dialog { border: 3px double var(--ink); }
+  .dialog-body, .theme-shop { background: radial-gradient(#99481018 .7px, transparent 1px) 0 0 / 4px 4px, var(--paper-strong); }
+  .drawer-top { border-bottom: 4px double var(--ink); }
+  .drawer-top .eyebrow { text-transform: uppercase; }
+  .modal-actions, .drawer-actions, .detail-section { border-top: 1px dashed #74533c; }
+}

@@ -28,7 +28,7 @@
 | 详情 | 点开封面或名称查看分类、日期、简介、相册、来源和价格。可在详情中修改游玩状态，编辑时可预览选中的本地图片 |
 | CRUD | 新增、查询、编辑、删除，包含 REST API |
 | 筛选 | 名称、来源、简介搜索，分类筛选，玩没玩过筛选 |
-| 主题商店 | 从顶部进入，点击主题卡片立即应用并记住选择。「并排对比」可查看宽屏和手机效果 |
+| 主题商店 | 顶部提供 8 套主题，点击主题卡片立即应用并记住选择。「并排对比」可查看宽屏和手机效果 |
 | 显示偏好 | 默认横版。登录同一账号的设备共享主题、横竖版、语言、分类、游玩筛选、折叠月份和主题对比版式。搜索词只在当前页面生效 |
 | 本地化 | 简体中文与英文界面，日期和数字会跟随语言格式化 |
 | 数据持久化 | SQLite 保存记录，本地文件夹保存上传图片 |
@@ -164,10 +164,14 @@ playlog/
 │  ├─ RecordDialog.tsx  # 记录弹窗与本地图片预览
 │  ├─ CoverBatch.tsx    # 批量补图、进度和结果
 │  ├─ CoverEditor.tsx   # 分版式上传、搜索和共用
+│  ├─ Scenery.tsx       # 场景标记、风雨与粒子动画
 │  ├─ ThemeShop.tsx     # 主题选择
+│  ├─ GameOverview.tsx  # 五套独立布局与消费统计
+│  ├─ World.tsx         # 贯穿时间轴的场景与动画
 │  ├─ usePreferences.ts # 迁移浏览器旧偏好并保存变更
 │  ├─ assets/           # 原创主题插画与动态场景
-│  ├─ themes.css        # 三套主题
+│  ├─ themes.css        # 主题商店与前三套主题
+│  ├─ scenes.css        # 新增五套主题的样式入口
 │  ├─ panels.css        # 输入框、下拉菜单与弹窗
 │  ├─ motion.css        # 场景、时间轴与操作反馈
 │  └─ App.css           # 视觉系统和响应式布局
@@ -195,7 +199,17 @@ npm start         # 使用已构建的 dist 启动服务
 | ![红黑面具](src/assets/crimson.svg) | ![月光下的耳机与随身听](src/assets/midnight.svg) | ![彩条与复古电视](src/assets/golden.svg) |
 | 红黑街区的列车驶过，剪贴字依次落下，点击时弹出星形印记 | 随身听与耳机在月光下浮动，水面映出时钟和塔楼，点击时泛起涟漪 | 在复古电视里看支出，窗外的信号塔向小镇发出彩色波纹 |
 
-三套主题都使用原创 SVG 插画和 CSS 图形。宽屏上，统计卡将标签与数字分行显示。窄屏上，统计卡缩小并保留三个关键数字，让时间轴有更多空间。开启系统的「减少动态效果」后，页面会停止背景循环、鼠标跟随和点击动效。
+| 场景 | 游戏灵感来源 | 设计与动态 |
+| --- | --- | --- |
+| ![黑神话：悟空](src/assets/scenes/wukong.webp) | [黑神话：悟空](https://www.playstation.com/en-us/games/black-myth-wukong/) | 竖排题签、宣纸卷轴与串珠时间轴。金轮旋转，铜铃在香雾间摇曳 |
+| ![影之刃零](src/assets/scenes/blade.webp) | [影之刃零](https://pbz.s-game.com/en-US/) | 斜切战报、分段进度条和右侧任务面板。雨水斜落，檐下灯笼随风摇摆 |
+| ![荒野大镖客：救赎 2](src/assets/scenes/frontier.webp) | [荒野大镖客：救赎 2](https://store.rockstargames.com/game/buy-red-dead-redemption-2) | 西部报头、收据与钉在旧纸上的照片。飞鸟掠过峡谷，风滚草穿过沙尘 |
+| ![光与影：33号远征队](src/assets/scenes/expedition.webp) | [光与影：33号远征队](https://www.expedition33.com/) | 左侧手记用金色刻盘显示未玩比例。花瓣飘过卢明城，星盘与水中倒影缓慢移动 |
+| ![塞尔达传说：旷野之息](src/assets/scenes/wild.webp) | [塞尔达传说：旷野之息](https://www.nintendo.com/us/store/products/the-legend-of-zelda-breath-of-the-wild-switch/) | 心形游玩进度、钱包和指南针。风吹动草叶，蓝花在地图边缘摇曳 |
+
+在顶部打开**主题商店**，点击「并排对比」查看同一份收藏的桌面和手机布局。预览不改变正在使用的主题。窄屏时统计会收紧。翻到时间轴底部时，背景仍在运动。系统设置中开启「减少动态效果」可关闭循环动画、鼠标跟随和点击动效。
+
+以上使用原创场景插画、SVG、CSS 和 Canvas 绘制。游戏名链接指向美术参考，项目中未打包原游戏文件或音乐。标题字体及其许可见 [fonts](src/assets/fonts)。
 
 ## 后续路线
 

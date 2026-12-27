@@ -1,0 +1,81 @@
+/* Full-viewport sets, independent of the header and the height of the collection. */
+[data-theme="wukong"] .scene-shell { --world: url('./assets/scenes/wukong-world.webp'); --veil: #140f09eb; --caption: 'BLACK WIND MOUNTAIN'; }
+[data-theme="blade"] .scene-shell { --world: url('./assets/scenes/blade-world.webp'); --veil: #00151cec; --caption: 'PHANTOM WORLD  /  ZERO'; }
+[data-theme="frontier"] .scene-shell { --world: url('./assets/scenes/frontier-world.webp'); --caption: 'NEW HANOVER  /  1899'; }
+[data-theme="expedition"] .scene-shell { --world: url('./assets/scenes/expedition-world.webp'); --veil: #081525de; --caption: 'LUMIÈRE  /  EXPÉDITION 33'; }
+[data-theme="wild"] .scene-shell { --world: url('./assets/scenes/wild-world.webp'); --veil: #f8f7dbe6; --caption: 'HYRULE  /  GREAT PLATEAU'; }
+
+.scene-shell .ambient {
+  opacity: 1; isolation: isolate; background: var(--world) center / cover no-repeat;
+  &::before {
+    inset: 0; mask: none; background: linear-gradient(90deg, transparent, var(--veil,transparent) max(17%,50% - 410px) min(83%,50% + 410px), transparent);
+  }
+  > :is(svg,span,div) { position: absolute; pointer-events: none; }
+  .weather { mask-image: linear-gradient(90deg,black 0 12%, #0005 34%, #0003 50%, #0005 66%, black 88%); }
+  .prayer-wheel { width: clamp(255px,29vw,540px); left: -13%; bottom: -7%; color: #fada8f; opacity: .72; filter: drop-shadow(0 0 4px #ca7d21); }
+  .temple-bell { right: 0; top: -2vh; width: clamp(72px,7.5vw,130px); transform-origin: 50% 0; filter: drop-shadow(0 5px 5px #180d06); }
+  .clapper { transform-origin: 50px 300px; }
+  .incense-bank {
+    inset: 23% -28% 0; mix-blend-mode: screen; opacity: .65;
+    background: radial-gradient(ellipse 31% 9% at 17% 53%,#ffd08285,transparent),
+      radial-gradient(ellipse 30% 17% at 86% 67%,#f5d0998c,transparent), radial-gradient(ellipse 20% 10% at 12% 32%,#ffe5d0ad,transparent);
+  }
+  .rain-lantern { left: -.7%; top: -2vh; width: clamp(76px,7.8vw,144px); transform-origin: 50% 0; }
+  .lamp { filter: drop-shadow(0 0 11px #ff2823) drop-shadow(0 0 30px #ff0e05a6); }
+  .lantern-tail { transform-origin: 75px 394px; }
+  .storm-light { inset: 0; opacity: .06; background: radial-gradient(ellipse 74% 65% at 14% 3%,#84e0e8b2,transparent); }
+  .prairie-dust {
+    inset: 40% -35% -4%; background: radial-gradient(ellipse 25% 20% at 12% 79%,#ffba66ae,transparent),
+      radial-gradient(ellipse 27% 10% at 29% 61%,#f5b35273,transparent),radial-gradient(ellipse 29% 14% at 80% 91%,#ffcc77ad,transparent);
+  }
+  .tumbleweed { bottom: 3%; left: 0; width: clamp(76px,7vw,125px); color: #241408; filter: drop-shadow(1px 0 1px #efa757); }
+  .tumbleweed svg { display: block; }
+  .orrery { right: -9vw; bottom: -11%; width: clamp(320px,32vw,680px); color: #ffe6ad; opacity: .7; filter: drop-shadow(0 0 4px #ffba6c); }
+  .lumiere-surge { inset: -15% -22%; mix-blend-mode: screen; background: radial-gradient(ellipse 28% 16% at 18% 60%,#fdb68a6b,transparent), radial-gradient(ellipse 19% 37% at 81% 18%,#d67f7b59,transparent); }
+  .sky-gust { width: min(48vw,660px); top: 51%; opacity: .82; filter: drop-shadow(0 1px 3px #437f63); }
+  .meadow-light { inset: -12% -30%; opacity: .7; background: linear-gradient(118deg,transparent 24%,#fffedb96 27%,transparent 32% 64%,#ffffc891 67%,transparent 70%); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes sun-wheel { to { transform: rotate(1turn); } }
+  @keyframes brazen-bell { from { transform: rotate(-6deg); } to { transform: rotate(6deg); } }
+  @keyframes tassel { from { transform: rotate(14deg); } to { transform: rotate(-18deg); } }
+  @keyframes hillside-mist { from { translate: -14% 5%; opacity: .4; } to { translate: 12% -9%; opacity: .93; } }
+  @keyframes wind-lantern { 0%,100% { rotate: 3deg; } 47% { rotate: -5deg; } 71% { rotate: -1deg; } }
+  @keyframes rain-light { 0%,58%,85%,100% { opacity: .02; } 64%,77% { opacity: .49; } 69% { opacity: .18; } }
+  @keyframes stampede { from { translate: -12vw 0; } to { translate: 106vw 0; } }
+  @keyframes tumble { 0%,100% { translate: 0 1vh; } 33% { translate: 0 -2.6vh; } 65% { translate: 0 -.2vh; } 80% { translate: 0 -1vh; } }
+  @keyframes dusty-wind { from { translate: -29% 6%; opacity: .25; } to { translate: 23% -12%; opacity: 1; } }
+  @keyframes gust { from { transform: translateX(-102%) translateY(14vh); } to { transform: translateX(105vw) translateY(-24vh); } }
+  @keyframes north-wind { 0%,100% { rotate: 14deg; } 35% { rotate: 57deg; } 71% { rotate: 38deg; } }
+  .ambient {
+    .prayer-wheel { animation: sun-wheel 35s linear infinite; }
+    .temple-bell { animation: brazen-bell 2.45s ease-in-out infinite alternate; }
+    .clapper { animation: tassel 2.45s -.36s ease-in-out infinite alternate; }
+    .incense-bank { animation: hillside-mist 6s ease-in-out infinite alternate; }
+    .rain-lantern { animation: wind-lantern 5.6s ease-in-out infinite; }
+    .lantern-tail { animation: tassel 1.45s ease-in-out infinite alternate; }
+    .lamp { animation: blade-lights 1.7s ease-in-out infinite alternate; }
+    .storm-light { animation: rain-light 8s ease-in-out infinite; }
+    .prairie-dust { animation: dusty-wind 6s infinite alternate; }
+    .tumbleweed { animation: stampede 8.3s -1.3s linear infinite; }
+    .tumbleweed svg { animation: sun-wheel 1.38s linear infinite, tumble 1.7s ease-in-out infinite; }
+    .orrery { animation: sun-wheel 46s linear infinite; }
+    .equinox { animation: sun-wheel 19s linear infinite reverse; }
+    .lumiere-surge, .meadow-light { animation: hillside-mist 5s ease-in-out infinite alternate; }
+    .sky-gust { animation: gust 7s -1s ease-in-out infinite; }
+  }
+  .field-view .wind-compass i { animation: north-wind 6s infinite ease-in-out; }
+  .compass::before { animation: sun-wheel 34s linear infinite; }
+}
+@media (max-width: 760px) {
+  .scene-shell .ambient {
+    background-position: 78% center;
+    &::before { background: linear-gradient(90deg,#0000, var(--veil,transparent) 22% 80%,#0000), color-mix(in srgb,var(--veil,transparent) 55%,transparent); }
+    .prayer-wheel { left: -37%; }
+    .temple-bell { right: -4px; top: 27%; }
+    .orrery { right: -40%; }
+    .rain-lantern { top: 30%; left: -18px; }
+    .sky-gust { width: 84vw; }
+  }
+}

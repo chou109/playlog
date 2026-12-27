@@ -1,3 +1,5 @@
+import { themes } from '../shared/themes.ts'
+
 const defaults = {
   language: 'zh', theme: 'p5', coverOrientation: 'landscape', compareLayout: 'desktop',
   category: 'all', playedFilter: 'all', collapsed: [],
@@ -9,7 +11,7 @@ export const createPreferences = (db) => {
   const categoryExists = db.prepare('SELECT 1 FROM categories WHERE id = ?')
   const valid = {
     language: (value) => ['zh', 'en'].includes(value),
-    theme: (value) => ['p3', 'p4', 'p5'].includes(value),
+    theme: (value) => themes.some((theme) => theme.id === value),
     coverOrientation: (value) => ['portrait', 'landscape'].includes(value),
     compareLayout: (value) => ['desktop', 'phone'].includes(value),
     category: (value) => typeof value === 'string' && (value === 'all' || categoryExists.get(value)),

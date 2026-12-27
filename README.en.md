@@ -28,7 +28,7 @@ Each account has a private library, photos, categories, preferences and totals. 
 | Details | Select a cover or title to see its category, date, description, gallery, source and price. Mark games as played in the details dialog and preview local uploads in the editor |
 | CRUD | Create, read, update and delete through a REST API |
 | Filters | Search by title, source or description, plus category and play-status filters |
-| Theme shop | Open the shop in the top bar and select a theme to apply and save it immediately. Choose **Compare** for side-by-side desktop and phone previews |
+| Theme shop | Open the shop in the top bar and select one of eight themes to apply and save it immediately. Choose **Compare** for side-by-side desktop and phone previews |
 | Preferences | Landscape is the default. Devices signed in to the same account share the theme, layout, language, category, play-status filter, collapsed months and theme comparison layout. Search terms reset on reload |
 | Localization | Simplified Chinese and English with localized dates and number formatting |
 | Persistence | SQLite for records and local file storage for uploaded images |
@@ -164,10 +164,14 @@ playlog/
 │  ├─ RecordDialog.tsx  # Record dialogs and local image previews
 │  ├─ CoverBatch.tsx    # Batch options, progress and results
 │  ├─ CoverEditor.tsx   # Cover uploads, search and sharing
+│  ├─ Scenery.tsx       # Scene marks, weather and particles
 │  ├─ ThemeShop.tsx     # Theme selection
+│  ├─ GameOverview.tsx  # Five distinct layouts and spending summaries
+│  ├─ World.tsx         # Full-screen timeline scenery
 │  ├─ usePreferences.ts # Migrate browser settings and save changes
 │  ├─ assets/           # Original artwork and animated scenes
-│  ├─ themes.css        # Theme layouts
+│  ├─ themes.css        # Theme shop and first three themes
+│  ├─ scenes.css        # Styles for five additional games
 │  ├─ panels.css        # Form fields, dropdowns and dialogs
 │  ├─ motion.css        # Backgrounds, timeline and interaction effects
 │  └─ App.css           # Visual system and responsive layout
@@ -195,7 +199,17 @@ npm start         # Start the built application
 | ![Red and black mask](src/assets/crimson.svg) | ![A music player and earbuds in moonlit water](src/assets/midnight.svg) | ![Retro television and color bars](src/assets/golden.svg) |
 | A train crosses a red and black skyline. Cutout letters land in sequence and clicks leave a star stamp | Earbuds and a music player drift under a moonlit clock. Clicks send ripples through the water | Spending appears on a retro TV while a tower broadcasts waves of color across a small town |
 
-All three themes use original SVG illustrations and CSS graphics. On wide screens, each summary card shows a large figure below its label. Compact cards keep all three figures visible on smaller screens and leave more room for the timeline. Enable reduced motion in your operating system to stop looping backgrounds, pointer parallax and click effects.
+| Scene | Game reference | Art and motion |
+| --- | --- | --- |
+| ![Black Myth: Wukong](src/assets/scenes/wukong.webp) | [Black Myth: Wukong](https://www.playstation.com/en-us/games/black-myth-wukong/) | A vertical title, a scroll and prayer beads. A brass bell swings over mountain mist and a turning wheel. |
+| ![Phantom Blade Zero](src/assets/scenes/blade.webp) | [Phantom Blade Zero](https://pbz.s-game.com/en-US/) | A mission report with segmented gauges and a side drawer. A lantern swings in driving rain. |
+| ![Red Dead Redemption 2](src/assets/scenes/frontier.webp) | [Red Dead Redemption 2](https://store.rockstargames.com/game/buy-red-dead-redemption-2) | A western masthead, pinned receipt and photographs. Birds cross the canyon and tumbleweed rolls through the dust. |
+| ![Clair Obscur: Expedition 33](src/assets/scenes/expedition.webp) | [Clair Obscur: Expedition 33](https://www.expedition33.com/) | A journal sidebar tracks the backlog on a brass dial. Petals drift over Lumière as the sky chart turns and the water shimmers. |
+| ![The Legend of Zelda: Breath of the Wild](src/assets/scenes/wild.webp) | [The Legend of Zelda: Breath of the Wild](https://www.nintendo.com/us/store/products/the-legend-of-zelda-breath-of-the-wild-switch/) | Hearts track the played share above a field map with a wallet and a compass. Wind bows the grasses and blue flowers. |
+
+Open **Theme shop** and select **Compare** to see your collection in desktop and mobile layouts. A preview leaves your active theme unchanged. Narrow screens use compact summaries. The background continues moving as you scroll through older records. Enable reduced motion in your operating system to stop looping animation, pointer parallax and click effects.
+
+The themes use original artwork, SVG, CSS and Canvas. Game links point to visual references. No game files or music are bundled. See [fonts](src/assets/fonts) for the headline fonts and their licenses.
 
 ## Roadmap
 

@@ -1,0 +1,65 @@
+/* Lumière · brass inlay and an astronomical dial */
+[data-theme="expedition"] .scene-shell {
+  --bar: #101e2c; --surface: #0e1a26; --paper-strong: #162634; --field: #101e2a;
+  --ink: #f9f0e2; --muted: #c5c3bc; --line: #e4c79352;
+  --accent: #e5c38c; --on-accent: #142231; --accent-text: #f5cf97; --gold: #fbe1b7;
+  --title-face: 'Noto Serif Display SC'; --latin: Georgia;
+  --trim: 80%; --radius: 3px;
+
+  .brand-mark span, .month-marker { border-radius: 50%; outline: 1px solid #e9d8b679; outline-offset: 3px; }
+  .theme-trigger { border-radius: 18px; }
+  .timeline-section .record-copy strong { text-shadow: 0 2px 6px #05111c; }
+
+  .month-summary time::after { width: 4px; margin-inline: 6px; }
+  .month-marker { width: 32px; height: 32px; margin-inline: 5px; outline-color: var(--accent-text); }
+  .record-copy, .record-dialog h3, .played-toggle { font-family: var(--serif); }
+  .record-row .record-copy .record-price { font-family: Georgia, serif; font-size: 1.1em; font-style: italic; }
+  .toolbar { background: #101c29eb; }
+  .toolbar select, .search-field, .display-mode, .cover-slot, .batch-choices button { border-color: #b0997699; }
+  .primary-button, .secondary-button, .record-kicker span { border-radius: 32px 4px 32px 4px; }
+  .primary-button { background: linear-gradient(105deg, #d2ae77, #ffe6af 60%, #c7a778); }
+  .record-dialog, .theme-shop, .cover { outline: 1px solid #efd19480; outline-offset: -5px; }
+  .drawer-top .icon-button { border-radius: 50%; }
+  .record-dialog :is(.form-grid input, select, textarea) { border-width: 0 0 1px; border-bottom-color: #caab75; }
+  .detail-label { display: flex; align-items: center; gap: 8px; }
+  .detail-label::after { content: ''; flex: 1; height: 1px; background: linear-gradient(90deg, var(--line), transparent); }
+  .dialog-body { background: radial-gradient(ellipse at 94% 100%, #743d4644, transparent 58%); }
+}
+
+/* 海拉鲁 · a painted travel map and glowing stone */
+[data-theme="wild"] .scene-shell {
+  --bar: #123332; --surface: #eef0dc; --paper-strong: #fffdf1; --field: #f5f6e9;
+  --ink: #183e39; --muted: #47635c; --line: #54786361;
+  --accent: #125b59; --on-accent: #fffae6; --accent-text: #056a64; --gold: #bafcda;
+  --title-face: 'Noto Serif Display SC'; --latin: Georgia;
+  --trim: 78%; --radius: 12px; color-scheme: light;
+
+  .topbar { background: #123b39; border-bottom: 3px solid #c6ab6b; }
+  .brand-mark span { border-radius: 50% 50% 40% 40%; border: 1px solid #66ecd9; box-shadow: inset 0 0 12px #49d7c16b; }
+
+  .theme-trigger, .primary-button, .secondary-button, .danger-button, .search-field, .toolbar select, .display-mode { border-radius: 35px; }
+
+  .toolbar { border-color: #9eaf87; border-radius: 10px; padding-inline: 10px; box-shadow: 0 4px 12px #0a443312; }
+  .timeline-list::before { width: 3px; background: repeating-linear-gradient(0deg,#528875 0 4px,transparent 4px 9px); }
+  .month-marker {
+    background: #124343; color: #86fbe8; border: 2px solid #b8995b;
+    box-shadow: inset 0 0 0 3px #133c3e, inset 0 0 0 4px #5edcce, 0 0 0 4px #aea36222;
+  }
+  .month-summary time { color: var(--ink); font-style: italic; border-block: 1px solid #72947c69; }
+  .record-row .record-copy .record-price { display: flex; gap: .45em; align-items: center; }
+  .record-row .record-price::before {
+    content: ''; width: .62em; height: .97em; clip-path: polygon(50% 0,100% 27%,100% 73%,50% 100%,0 73%,0 27%);
+    background: linear-gradient(120deg,#216748 19%, #a6ea62 24% 42%, #42b376 44% 64%, #216748 67%);
+  }
+  .cover { box-shadow: 0 4px 12px #1837282b; }
+  .cover:not(:has(img))::before { opacity: .48; }
+  .cover:not(:has(img)) { color: #d2fff9; outline: 1px solid #8ffae7a6; outline-offset: -6px; }
+  .cover img.shared-cover { background: #234c47; }
+  .drawer-top { border-bottom: 3px solid #ba9f62; }
+  .drawer-top .icon-button { border-radius: 50%; }
+  .record-dialog, .theme-shop { border: 2px solid #b0a277; }
+  .record-dialog :is(.form-grid input, select, textarea) { border-color: #759b8e; background: #fffcf1; }
+  .dialog-body { background: linear-gradient(130deg, transparent 40%, #8dc7a22b); }
+  .cover-slot, .batch-choices button { border-radius: 3px 14px; }
+  .record-dialog .primary-button:hover, .toolbar .primary-button:hover { box-shadow: 0 0 0 3px #58e3e197; }
+}

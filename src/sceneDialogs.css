@@ -1,0 +1,101 @@
+/* A bound scroll, with the title on the spine on larger displays. */
+[data-theme="wukong"] .scene-shell .record-dialog {
+  --ink: #302013; --text: var(--ink); --muted: #705132; --field: #f4e7cb; --surface: #ead9bb; --paper-strong: var(--field);
+  --accent: #86291a; --accent-text: #852719; --line: #9e744566; --on-accent: #fff2d0; --edge: 1px solid var(--line);
+  color: var(--ink); color-scheme: light; font-family: var(--serif); outline-color: #98561799;
+  background: radial-gradient(#b18a5f1c 1px,transparent 1px) 0 0 / 4px 4px,#f3e5c8; border-block: 5px solid #684322;
+  .drawer-top { background: linear-gradient(70deg,#160f09ed,#31220cab),var(--landscape) right center / cover; }
+  .drawer-top .eyebrow { font-family: var(--serif); color: #ffe9be; }
+  .record-panel .primary-button, .played-toggle.checked { background: var(--accent); color: var(--on-accent); outline-color: #e7a46f; }
+  .record-panel :is(input:not([type=checkbox]),textarea,select) { background: #f6efd98f; border-width: 0 0 1px; border-color: #8b6640; }
+  .record-panel label > span, .category-field > label, .detail-label { font: 700 14px var(--serif); }
+  .detail-label::before { content: '◆'; margin-right: 6px; color: var(--accent); font-size: 11px; }
+  .drawer-actions, .modal-actions { border-top: 1px solid #b887527a; }
+  @media (min-width: 840px) {
+    &:not([data-mode=delete]) {
+      padding-left: 84px; width: min(865px,94%);
+      .drawer-top { position: absolute; inset: 0 auto 0 0; width: 84px; padding: 20px 0; flex-direction: column-reverse; }
+      .drawer-top .eyebrow { font-size: 27px; writing-mode: vertical-rl; letter-spacing: .18em; }
+      .drawer-top .eyebrow:lang(en) { font-size: 20px; letter-spacing: .04em; }
+      .drawer-top .eyebrow::before { font-size: 10px; padding-left: 6px; }
+      .icon-button { outline: 1px solid #d9a968; outline-offset: -4px; }
+    }
+  }
+}
+
+/* A steel mission panel, entering from the side. */
+[data-theme="blade"] .scene-shell .record-dialog:not([data-mode=delete]) {
+  inset: 0 0 0 auto; margin: 0; width: min(765px,100%); height: 100dvh;
+  background: linear-gradient(140deg,#08171ef2,#041012 74%),var(--world) 12% center / cover;
+  border-width: 0 0 0 2px; border-left-color: #da192f; box-shadow: -16px 0 75px #000a;
+  .record-panel { max-height: 100%; height: 100%; }
+  .edit-modal, .dialog-body { flex: auto; }
+  .drawer-top { min-height: 106px; border-bottom-color: #fc2436; background-position: center, 79% 37%; }
+  .drawer-top .eyebrow { padding-left: 13px; border-left: 5px solid var(--accent); transform: skew(-6deg); }
+  .record-panel :is(input:not([type=checkbox]),textarea,select) { background: #10282e; border-left: 3px solid #78acb4; }
+  .record-panel :is(input:not([type=checkbox]),textarea,select):focus { border-left-color: #ff2934; }
+  .record-summary .cover { clip-path: polygon(0 0,100% 0,100% 84%,90% 100%,0 100%); }
+  .drawer-actions, .modal-actions { background: #061518; border-top: 1px solid #76bfc359; }
+  .detail-label::before { content: '//'; color: #ff2e44; margin-right: 6px; font-style: italic; }
+  @media (max-width: 760px) { .drawer-top { min-height: 73px; } }
+}
+
+[data-theme="frontier"] .scene-shell .record-dialog {
+  border: 6px double #5c4125; outline: 1px dashed #c9aa75; outline-offset: -10px;
+  .drawer-top { background: var(--paper-strong); justify-content: center; padding-block: 20px; position: relative; }
+  .drawer-top .eyebrow { font: 38px/1 'Qingke',var(--serif); text-shadow: none; text-align: center; color: #321d11; }
+  .drawer-top .eyebrow:lang(en) { font: 27px/1 Rye,serif; }
+  .drawer-top .eyebrow::before { content: '★  ' var(--caption) '  ★'; color: #8c2316; letter-spacing: .045em; }
+  .drawer-top .icon-button { position: absolute; right: 16px; top: 16px; background: #842213; border-radius: 50%; border: 3px double #f4dca9; }
+  .record-meta h3 { font-family: var(--serif); }
+  .form-grid :is(input:not([type=checkbox]),textarea,select) { border-width: 0 0 1px; background: #f3e2bf; box-shadow: none; font-family: var(--serif); }
+  .dialog-body { background: repeating-linear-gradient(0deg,transparent 0 36px,#ae967a1f 36px 37px),var(--paper-strong); }
+  .record-summary .cover { rotate: -1.6deg; border: 6px solid #fff6da; box-shadow: 1px 3px 8px #7152316b; }
+  @media (max-width: 560px) {
+    .drawer-top .eyebrow, .drawer-top .eyebrow:lang(en) { font-size: 20px; }
+    .drawer-top { padding: 12px 42px; }
+    .drawer-top .icon-button { right: 9px; }
+  }
+}
+
+[data-theme="expedition"] .scene-shell .record-dialog {
+  border-color: #be9961; border-radius: 30px 4px; outline: 1px solid #ebd3a187; outline-offset: -7px;
+  .drawer-top { text-align: center; position: relative; justify-content: center; background: linear-gradient(#0916267a,#091626d4),var(--landscape) center 48% / cover; }
+  .drawer-top .eyebrow { font: 700 23px var(--serif); letter-spacing: .12em; }
+  .drawer-top .eyebrow::before { font: italic 13px Georgia,serif; letter-spacing: .12em; }
+  .drawer-top .icon-button { position: absolute; right: 18px; border-radius: 50%; }
+  .drawer-top::after { content: ''; position: absolute; bottom: 0; translate: 0 50%; width: 11px; height: 11px; rotate: 45deg; background: #caaa73; outline: 1px solid #ffe2a3; outline-offset: 2px; }
+  .record-summary .cover { border-radius: 55px 3px; }
+  .record-panel :is(input:not([type=checkbox]),textarea,select) { border: 0; border-bottom: 1px solid #f4b96b9e; border-radius: 12px 0; }
+  .record-meta h3 { font-family: var(--serif); }
+  .drawer-actions, .modal-actions { justify-content: center; }
+  @media (max-width: 580px) { .drawer-top .eyebrow { font-size: 18px; } .drawer-top .eyebrow::before { font-size: 10px; } }
+}
+
+[data-theme="wild"] .scene-shell .record-dialog {
+  color-scheme: dark; --ink: #f5f8e0; --text: var(--ink); --line: #79cdc56e; --surface: #174145; --field: #123232;
+  --paper-strong: #0c292e; --muted: #abcdc1; --accent-text: #85ffe5; --accent: #70e4ce; --on-accent: #092625;
+  --edge: 1px solid var(--line); --stroke: var(--line); color: var(--ink);
+  background: repeating-radial-gradient(circle at 92% 86%,transparent 0 29px,#4bad9c15 30px 31px),#0c282d;
+  border: 3px solid #c3a875; border-radius: 24px; box-shadow: inset 0 0 0 4px #163331,inset 0 0 0 5px #88ccaf79,0 0 50px #070f14aa;
+  .drawer-top { background: linear-gradient(90deg,#082a2a,#082a2a55),var(--landscape) right 67% / cover; border-bottom: 2px solid #74c9b3; }
+  .drawer-top .eyebrow { font-style: italic; color: #edffdc; }
+  .drawer-top .eyebrow::before { color: #89ffe9; }
+  .drawer-top .icon-button { background: #0b2931; border-radius: 50%; color: #9afee5; }
+  .record-panel :is(input:not([type=checkbox]),select,textarea) { background: #153c40; border: 1px solid #65c5bd80; border-radius: 10px; }
+  .record-panel .form-grid input:focus { box-shadow: inset 0 0 14px #6bfbea3b; }
+  .record-meta .played-toggle { border-radius: 24px; }
+  .drawer-actions, .modal-actions { background: linear-gradient(90deg,transparent,#143d3a,transparent); }
+  .cover-buttons label { background: #1f544f; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes block-print { from { opacity: 0; transform: scale(1.04) rotate(-2deg); } }
+  @keyframes unroll { from { clip-path: inset(0 89% 0 0); } to { clip-path: inset(0); } }
+  @keyframes mission-drawer { from { transform: translateX(100%); } }
+  @keyframes illuminate { from { opacity: .2; transform: scale(.96); } }
+  [data-theme="wukong"] .scene-shell .record-dialog[open] { animation: unroll .32s ease-out; }
+  [data-theme="blade"] .scene-shell .record-dialog[open]:not([data-mode=delete]) { animation: mission-drawer .28s ease-out; }
+  [data-theme="frontier"] .scene-shell .record-dialog[open] { animation: block-print .26s ease-out; }
+  [data-theme="wild"] .scene-shell .record-dialog[open] { animation: illuminate .3s ease-out; }
+}

@@ -44,3 +44,14 @@ test('an old non-game category cannot reset a newer play filter during migration
   assert.equal(migrated.playedFilter, 'unplayed')
   assert.equal(migrated.theme, 'p4')
 })
+
+test('all eight shop themes persist in the account and reject unknown ids', (t) => {
+  const db = setup(t)
+  const prefs = createPreferences(db)
+  for (const theme of ['p5', 'p3', 'p4', 'wukong', 'blade', 'frontier', 'expedition', 'wild']) {
+    assert.equal(prefs.save({ theme }).theme, theme)
+    assert.equal(createPreferences(db).get().theme, theme)
+  }
+  assert.equal(prefs.save({ theme: 'unknown' }), null)
+  assert.equal(prefs.get().theme, 'wild')
+})

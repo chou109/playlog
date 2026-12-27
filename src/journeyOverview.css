@@ -1,0 +1,130 @@
+/* The journal stays next to the painting as the reader moves through the dates. */
+[data-theme="expedition"] .scene-shell {
+  .overview { display: contents; }
+  .content-wrap {
+    display: grid; grid-template-columns: clamp(225px, 21vw, 290px) minmax(0, 1fr);
+    gap: 0 clamp(25px, 3vw, 50px); align-items: start; width: min(1540px,100%);
+  }
+  .expedition-book {
+    grid-row: 1 / 3; position: sticky; top: 20px; padding: clamp(26px, 3vw, 47px) 16px;
+    font-family: var(--serif); color: #f5dcb2; text-align: center; border: 1px solid #d1b58599;
+    outline: 1px solid #d1b58555; outline-offset: -8px;
+    background: radial-gradient(ellipse at 10% 75%,#61313655,transparent 50%), linear-gradient(#0c1721eb,#162839f5);
+    box-shadow: 0 15px 36px #06111d69;
+  }
+  .expedition-book::before, .expedition-book::after {
+    content: ''; position: absolute; width: 15px; height: 15px; left: 50%; rotate: 45deg;
+    translate: -50% -50%; top: 0; background: #142333; border: 1px solid #e4c793;
+    outline: 1px solid #e4c793; outline-offset: -6px;
+  }
+  .expedition-book::after { top: 100%; }
+  .expedition-name { display: flex; align-items: center; flex-direction: column; gap: 9px; font-weight: 700; letter-spacing: .09em; }
+  .expedition-name:lang(en) { font-size: 18px; letter-spacing: .025em; }
+  .expedition-name svg { width: 35px; height: 35px; }
+  .compass {
+    display: grid; place-content: center; gap: 1px; width: min(79%, 190px); aspect-ratio: 1;
+    margin: 38px auto; border-radius: 50%; position: relative;
+    background: radial-gradient(circle closest-side, #142637 91%, transparent 92%), conic-gradient(#f4deac var(--remaining), #5a5760 0);
+    box-shadow: inset 0 0 0 3px #142637, 0 0 0 1px #e9d9a8a8, 0 0 22px #f2b86a10;
+  }
+  .compass::before, .compass::after {
+    content: ''; position: absolute; inset: -13px; border: 1px solid #e9c89280; border-radius: inherit;
+    background: repeating-conic-gradient(#f7deab 0 1deg, transparent 1deg 6deg);
+    mask: radial-gradient(closest-side, transparent 91%, black 92%);
+  }
+  .compass::after { inset: 12%; background: none; border-style: dashed; opacity: .53; }
+  .compass strong { font-size: clamp(46px, 4.6vw, 73px); font-weight: 400; line-height: 1.02; color: #fff1cd; }
+  .compass span { font-size: 13px; letter-spacing: .14em; }
+  .book-entries { display: grid; padding: 0 6%; gap: 19px; }
+  .book-entries span { display: flex; justify-content: space-between; align-items: baseline; font-size: 15px; padding-bottom: 14px; border-bottom: var(--edge); }
+  .book-entries b { font: 28px Georgia,serif; }
+  .book-entries strong { display: block; color: #fff9eb; font: 400 clamp(25px, 2.4vw, 38px)/1.45 Georgia,serif; letter-spacing: -.035em; }
+  .book-entries em { font-size: 12px; color: var(--muted); }
+  .painted-sky {
+    align-self: stretch; display: flex; align-items: center; margin-bottom: 14px; padding-left: 7%;
+    min-height: clamp(245px, 23vw, 360px); color: #ffefcc;
+    mask-image: linear-gradient(165deg, transparent 3%, #000 21% 79%, transparent 98%), linear-gradient(90deg,transparent,black 6% 96%,transparent);
+    mask-composite: intersect;
+  }
+  .painted-sky::before { content: ''; position: absolute; inset: 0; background: linear-gradient(105deg,#061526ad,transparent 65%); z-index: -1; }
+  .expedition-title { text-align: center; text-shadow: 0 3px 7px #07101c; }
+  .expedition-title h1 { font-weight: 700; font-size: clamp(56px, 6vw, 89px); letter-spacing: .055em; }
+  .expedition-title h1:lang(en) { font-size: clamp(50px, 5.8vw, 76px); font-style: italic; letter-spacing: -.02em; }
+  .expedition-title p { margin-top: 16px; padding-top: 10px; font: 14px var(--serif); border-top: 1px solid #edd6aa9e; letter-spacing: .17em; }
+  .timeline-section { grid-column: 2; min-width: 0; }
+  .app-footer { grid-column: 1 / -1; }
+}
+
+@media (min-width: 1001px) and (max-width: 1270px) {
+  [data-theme="expedition"] .scene-shell .toolbar {
+    grid-template-columns: minmax(0,1fr) 113px 98px auto auto; gap: 6px;
+    .toolbar-actions button { width: 38px; padding: 0; border-radius: 3px; }
+    .toolbar-actions span, .result-count, .display-mode button span { display: none; }
+  }
+}
+@media (max-width: 1000px) {
+  [data-theme="expedition"] .scene-shell {
+    .content-wrap { display: flex; flex-direction: column; align-items: stretch; }
+    .expedition-book {
+      position: static; display: flex; justify-content: space-between; gap: 15px; padding: 10px 20px;
+      margin: -14px 0 14px; border-inline: 0; outline: 0; align-items: center;
+    }
+    .expedition-book::before, .expedition-book::after { display: none; }
+    .painted-sky { order: -1; }
+    .expedition-name { flex-direction: row; font-size: 14px; max-width: 34%; }
+    .compass { width: 76px; margin: 8px; flex: none; gap: 0; }
+    .compass::before { inset: -7px; }
+    .compass::after { display: none; }
+    .compass span, .compass small { font-size: 10px; letter-spacing: 0; }
+    .compass strong { font-size: 24px; }
+    .book-entries { flex: auto; display: flex; justify-content: space-around; align-items: center; gap: 12px; padding: 0; }
+    .book-entries span { display: block; font-size: 13px; padding: 0; border: none; }
+    .book-entries b { font-size: 23px; display: block; }
+  }
+}
+
+/* Open grassland, floating heart containers and wallet, no surrounding frame. */
+[data-theme="wild"] .scene-shell {
+  .content-wrap { width: 100%; padding: 0; }
+  .field-view { height: clamp(348px, 32vw, 508px); }
+  .field-view .hero-art { background-position: 74% 55%; }
+  .field-view::before {
+    position: absolute; inset: 0; content: ''; z-index: -1;
+    background: linear-gradient(180deg, #10373273, transparent 40%,#0a271743), linear-gradient(70deg,#05292785,transparent 58%);
+  }
+  .field-hud {
+    width: min(1340px,100%); height: 100%; padding: 25px clamp(24px, 5vw, 76px) 52px; margin: 0 auto;
+    display: grid; grid-template-columns: 1fr auto; align-content: space-between; align-items: start;
+    color: white; text-shadow: 0 2px 5px #0c281e, 0 0 16px #082d24; font-weight: 700;
+  }
+  .field-hearts { display: flex; gap: 4px; margin: 3px 0 8px; filter: drop-shadow(0 2px 2px #0a211e77); }
+  .field-hearts i {
+    width: clamp(14px,1.45vw,21px); aspect-ratio: 1;
+    background: linear-gradient(90deg,#ff5949 var(--fill),#ece8d2b8 0);
+    clip-path: polygon(50% 94%,4% 48%,0 28%,7% 12%,23% 4%,38% 6%,50% 19%,62% 6%,77% 4%,93% 12%,100% 28%,96% 48%);
+  }
+  .field-status span { margin-right: 14px; font-size: 14px; }
+  .field-status b { margin-inline: 3px; font: italic bold 21px Georgia,serif; }
+  .rupee-pouch {
+    display: grid; justify-items: end; gap: 2px; padding: 10px 24px 12px 60px; text-align: right; color: #edffdc;
+    background: linear-gradient(90deg, transparent,#092725b0 29%,#0b302abf); border-radius: 0 40px 40px 0;
+  }
+  .rupee-pouch span, .rupee-pouch small { font-size: 12px; letter-spacing: .08em; }
+  .rupee-pouch strong { display: flex; align-items: center; gap: 10px; font: italic 700 clamp(30px,3vw,45px) Georgia,serif; }
+  .rupee-pouch strong::before { content: ''; width: .45em; height: .8em; background: linear-gradient(115deg,#50af58 18%,#daff7b 23% 46%,#6dda66 48% 65%,#148158 70%); clip-path: polygon(50% 0,100% 23%,100% 76%,50% 100%,0 76%,0 23%); }
+  .field-title { align-self: end; color: #fffdea; font-family: var(--serif); }
+  .field-title p { display: flex; align-items: center; gap: 8px; font-size: 15px; letter-spacing: .09em; }
+  .field-title h1 { margin: 6px 0; font-size: clamp(65px,6.4vw,108px); font-weight: 700; font-style: italic; transform: skew(-5deg); letter-spacing: .025em; }
+  .field-title em { font-size: 15px; letter-spacing: .15em; font-weight: 400; }
+  .wind-compass {
+    align-self: end; justify-self: end; width: clamp(72px,8vw,115px); aspect-ratio: 1; border-radius: 50%;
+    display: grid; place-items: center; position: relative;
+    background: radial-gradient(#0a433990, #0b2929cc), var(--world) right 70% / 200%;
+    border: 2px solid #dfca89; outline: 1px solid #bde7bc99; outline-offset: 4px;
+  }
+  .wind-compass::before { content: ''; position: absolute; inset: 5px; border-radius: inherit; border: 2px dotted #c1e8ba99; }
+  .wind-compass span { position: absolute; top: 9%; color: #f9e09c; font: bold 12px Georgia; }
+  .wind-compass i { width: 24%; height: 55%; background: linear-gradient(#5cf7ff 48%, #fef6ca 50%); clip-path: polygon(50% 0,100% 50%,50% 100%,0 50%); rotate: 37deg; }
+  .timeline-section, .app-footer { width: min(1260px,92%); margin-inline: auto; }
+  .timeline-section { margin-top: -28px; position: relative; }
+}

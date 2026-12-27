@@ -1,3 +1,4 @@
+import type { Theme } from '../shared/themes'
 import type { Category, TimelineItem } from './data/seed'
 
 export type ItemInput = {
@@ -21,7 +22,7 @@ export type CategoryOption = { id: string; name: string; builtin: boolean }
 export type CoverOrientation = 'portrait' | 'landscape'
 export type Preferences = {
   language: 'zh' | 'en'
-  theme: 'p3' | 'p4' | 'p5'
+  theme: Theme['id']
   coverOrientation: CoverOrientation
   compareLayout: 'desktop' | 'phone'
   category: string
